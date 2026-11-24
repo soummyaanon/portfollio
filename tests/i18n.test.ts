@@ -118,32 +118,19 @@ describe('language redirect', () => {
     }[]
   }
   const toHindi = config.redirects.filter((rule) => rule.destination === '/hi/')
-  const header = toHindi
-    .flatMap((rule) => rule.has ?? [])
-    .find((condition) => condition.key === 'accept-language')
-  const pattern = new RegExp(header?.value ?? '(?!)')
 
   it('is temporary, so a browser never caches one visitor’s language for the URL', () => {
     expect(toHindi.length).toBeGreaterThan(0)
     for (const rule of toHindi) expect(rule.permanent).toBe(false)
   })
 
-  it('honours a saved choice before the browser language', () => {
-    const headerRule = toHindi.find((rule) => rule.has?.some((c) => c.key === 'accept-language'))
-    expect(headerRule?.missing).toEqual([{ type: 'cookie', key: 'lang' }])
-  })
-
-  it('fires only when Hindi is the browser’s first choice', () => {
-    expect(pattern.test('hi')).toBe(true)
-    expect(pattern.test('hi-IN')).toBe(true)
-    expect(pattern.test('hi-IN,hi;q=0.9,en-US;q=0.8,en;q=0.7')).toBe(true)
-    expect(pattern.test('hi;q=0.9,en;q=0.8')).toBe(true)
-
-    // An English-first browser in India stays on English, Hindi listed second or not.
-    expect(pattern.test('en-IN,en;q=0.9,hi;q=0.8')).toBe(false)
-    expect(pattern.test('en-US,en;q=0.9')).toBe(false)
-    // Another language that merely starts with the letters.
-    expect(pattern.test('hil')).toBe(false)
+  it('follows only a choice the visitor made, never the browser’s language', () => {
+    // Google advises against redirecting on perceived language: a crawler that sends a Hindi
+    // Accept-Language would be bounced off the English homepage. hreflang and the dock's nudge
+    // point people at the translation instead.
+    for (const rule of toHindi) {
+      expect(rule.has).toEqual([{ type: 'cookie', key: 'lang', value: 'hi' }])
+    }
   })
 })
 
@@ -151,6 +138,16 @@ describe('India nudge', () => {
   it('invites an English reader in India who has never chosen', () => {
     expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Kolkata', cookie: '' })).toBe(true)
     expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Calcutta', cookie: 'ph_x=1' })).toBe(true)
+  })
+
+  it('invites a reader whose browser puts Hindi first, wherever they are', () => {
+    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'hi-IN', cookie: '' })).toBe(true)
+    expect(shouldNudge({ locale: 'en', timeZone: undefined, language: 'hi', cookie: '' })).toBe(true)
+    // Hindi first, but a choice already saved.
+    expect(shouldNudge({ locale: 'en', timeZone: undefined, language: 'hi', cookie: 'lang=en' })).toBe(false)
+    // Another language that merely starts with the letters.
+    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'hil', cookie: '' })).toBe(false)
+    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'en-GB', cookie: '' })).toBe(false)
   })
 
   it('stays quiet once a language has been chosen, either way', () => {

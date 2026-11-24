@@ -493,8 +493,8 @@ function rememberLocale(locale: Locale) {
 const NUDGE_KEY = "lang-nudged"
 
 /**
- * True once, after mount, for a visitor in India reading English who has never chosen a
- * language (see `shouldNudge`). Decided in an effect, never during render: the time zone and
+ * True once, after mount, for a visitor reading English who has never chosen a language and
+ * is in India or prefers Hindi (see `shouldNudge`). Decided in an effect, never during render: the time zone and
  * the cookie exist only in the browser, and reading them while rendering would make the
  * prerendered HTML disagree with the hydrated page.
  */
@@ -508,7 +508,7 @@ function useLanguageNudge(locale: Locale) {
     } catch {
       return
     }
-    if (!shouldNudge({ locale, timeZone, cookie: document.cookie })) return
+    if (!shouldNudge({ locale, timeZone, language: navigator.language, cookie: document.cookie })) return
 
     // Storage can be blocked; the pulse then simply plays on each page, which is harmless.
     try {

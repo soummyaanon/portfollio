@@ -6,9 +6,11 @@
  * Hindi is `/hi/`, `/hi/projects/`, `/hi/blogs/`. Adding a language is one entry here, one
  * dictionary, one profile overlay and one folder under `src/app/`.
  *
- * Nothing is detected in the browser. The site is a static export, so `/` and `/hi/` are two
- * prebuilt files; the choice between them is made before either is served, by the redirect
- * rules in `vercel.json` (the visitor's saved choice first, then their browser's language).
+ * The site is a static export, so `/` and `/hi/` are two prebuilt files. Only a choice the
+ * visitor made moves them between the two: `vercel.json` sends `/` to `/hi/` when the switcher's
+ * cookie says Hindi. Nothing redirects on the browser's language, which Google advises against
+ * (a crawler sending a Hindi Accept-Language would be bounced off `/`); hreflang tells search
+ * engines about `/hi/`, and the dock's nudge tells people (see `nudge.ts`).
  */
 
 export const LOCALES = ['en', 'hi'] as const
