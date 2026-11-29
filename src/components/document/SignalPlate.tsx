@@ -281,6 +281,9 @@ float diskFilaments(float ang, float lr, float yz, float seed) {
 // still glows faintly, out to where it frays into the dust it is fed from.
 const float DISK_IN = 3.0;
 const float DISK_OUT = 15.0;
+// The power of the Doppler factor the disk's light carries: 3 is the physics of optically thin
+// gas. Lower evens the two sides out, toward the film's look (it left beaming out entirely).
+const float BEAMING = 3.0;
 
 /** The disk's half-thickness at radius rc: thin, flaring only gently outward, as the film's disk is. */
 float diskHalfThickness(float rc) {
@@ -300,9 +303,11 @@ float diskHalfThickness(float rc) {
  *
  * Emission runs hot at the inner edge and cools outward; absorption runs the other way, so the
  * outer disk is the dusty, brown, half-opaque band the reference shows crossing the shadow,
- * and the inner disk is a blaze. The light carries the Doppler factor of the orbiting gas
- * (muted to the 1.5th power, the film's evened-out look rather than the full cube) and the
- * gravitational redshift √(1 − rs/r).
+ * and the inner disk is a blaze. The light carries the full relativistic beaming of the orbiting
+ * gas, D³ in the Doppler factor D, so the side swinging toward the eye blazes and the side
+ * swinging away dims; that is what makes the spin readable at a glance. The film evened this
+ * out on purpose; the plate keeps the physics. Its apparent temperature shifts with D too, and
+ * both carry the gravitational redshift √(1 − rs/r).
  */
 void diskStep(vec3 pos, vec3 dir, float ds, float t, inout vec3 light, inout float trans) {
   float rc = length(pos.xz);
@@ -374,11 +379,14 @@ void diskStep(vec3 pos, vec3 dir, float ds, float t, inout vec3 light, inout flo
   float gamma = inversesqrt(1.0 - beta * beta);
   float dop = 1.0 / (gamma * (1.0 - dot(vgas, -dir)));
   float gfac = sqrt(max(1.0 - 1.0 / max(rc, 1.0), 0.0));
-  float beam = clamp(pow(dop, 0.9), 0.6, 2.0) * gfac;
+  // Relativistic beaming: the specific intensity of optically thin gas goes as D³. At the inner
+  // edge (β ≈ 0.41) that is about 3.7× on the approaching side and 0.27× on the receding one.
+  float beam = pow(dop, BEAMING) * gfac;
 
   float bright = rho * (0.18 + 1.9 * glow) * (0.1 + 8.0 * heat) * beam + hot * 3.2 * beam;
-  // Temperature, read as a colour: amber where the gas is cool, white-gold where it blazes.
-  float temp = clamp(heat * 1.25 * mix(0.8, 1.25, glow) * (0.6 + 0.4 * beam) + hot, 0.0, 1.0);
+  // Temperature, read as a colour: amber where the gas is cool, white-gold where it blazes. What
+  // the eye sees is the gas's temperature shifted by D, so the approaching side reads hotter.
+  float temp = clamp(heat * 1.25 * mix(0.8, 1.25, glow) * dop * gfac + hot, 0.0, 1.0);
   vec3 tint = mix(vec3(0.50, 0.33, 0.22), vec3(0.98, 0.86, 0.72), smoothstep(0.08, 0.55, temp));
   tint = mix(tint, vec3(1.0, 0.97, 0.92), smoothstep(0.55, 1.0, temp));
   float absorb = rho * mix(2.4, 0.3, heat) * (1.3 - 0.8 * glow);
