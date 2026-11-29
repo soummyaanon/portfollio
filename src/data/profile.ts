@@ -335,7 +335,7 @@ export const now = {
   building: {
     id: 'now.building',
     name: 'Engineering OS',
-    url: 'https://engineering-os-hazel.vercel.app/',
+    url: 'https://eos.bixai.dev/',
   },
   learning: {
     id: 'now.learning',

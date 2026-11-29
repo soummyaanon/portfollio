@@ -64,7 +64,7 @@
 ## Projects
 
 ### Engineering OS — Operating system for coding agents
-- URL: https://engineering-os-hazel.vercel.app/
+- URL: https://eos.bixai.dev/
 - Page: https://soumyapanda.dev/projects/engineering-os/
 - Status: live
 - Summary: One command gives Claude Code, Codex, Cursor or any other agent the same vetted skills, safety guards and playbooks in every project you open, and tells you when a new version ships.
