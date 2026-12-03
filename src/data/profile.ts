@@ -136,7 +136,7 @@ export interface SkillGroup {
 export const person: Person = {
   id: 'person',
   name: 'Soumyaranjan Panda',
-  alternateNames: ['Soumya Panda'],
+  alternateNames: ['Soumya Ranjan Panda', 'Soumya Panda'],
   givenName: 'Soumyaranjan',
   familyName: 'Panda',
   title: 'AI Engineer',
