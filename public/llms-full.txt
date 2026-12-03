@@ -59,7 +59,7 @@
 - Frameworks: Next.js, React, Node.js, Tailwind CSS, shadcn/ui
 - AI: OpenAI SDK, Anthropic SDK
 - Data: PostgreSQL, MongoDB, Prisma
-- Workflow: Git, Claude Code
+- Workflow: Git, Vercel, Claude Code
 
 ## Projects
 

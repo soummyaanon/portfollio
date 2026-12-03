@@ -46,5 +46,17 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [X](https://x.com/SoumyapX)
 - [LinkedIn](https://www.linkedin.com/in/soumyapanda12/)
 
+## For developers and agents
+This is a static personal site: there is no API, no account and nothing that needs a key. Everything is public and read-only. Overview: https://soumyapanda.dev/developers/
+In browsers that support WebMCP, every page registers these in-page tools via `document.modelContext.registerTool()`:
+- `get_profile`: The résumé of Soumyaranjan Panda, the owner of this site: title, location, focus, current work, employment history, education and skills.
+- `list_projects`: Projects built by Soumyaranjan Panda, with links, status, stack and source repository where public. Optional filters: status, featuredOnly.
+- `get_project`: Full detail for one project by id: what it does, how it works, its stack, install command and source link.
+- `list_posts`: Blog posts written by Soumyaranjan Panda, newest first, with URL, date and excerpt. Optional: limit.
+- `get_contact_info`: How to reach Soumyaranjan Panda: email, social profiles, and the studio he takes client work through.
+- `navigate_to_section`: Scroll the homepage to a section (work, github, education, projects, tools, writing), navigating there first if needed.
+- `open_page`: Navigate this tab to a page on this site: the homepage, projects, writing, the developer page, a project or a post.
+- Contact: soumyaranjanpanda910@gmail.com
+
 ## Detail
 - [Complete record](https://soumyapanda.dev/llms-full.txt): full experience, education, skills, and every blog post in full.

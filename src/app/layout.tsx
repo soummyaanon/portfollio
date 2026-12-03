@@ -7,9 +7,11 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from './components/ThemeProvider'
 import { NavigationDock } from '@/components/ui/dock'
 import { PostHogProvider } from '../components/PostHogProvider'
-import { OPEN_GRAPH_DEFAULTS, SITE_URL } from '@/lib/seo'
-import { person, roles, skills, studio } from '@/data/profile'
+import { OPEN_GRAPH_DEFAULTS, SITE_URL, siteKeywords } from '@/lib/seo'
+import { person, studio } from '@/data/profile'
 import { HtmlLang } from '@/i18n/HtmlLang'
+import { WebMcpTools } from '@/components/WebMcpTools'
+import { getAllBlogPosts } from '@/lib/blogs'
 
 /**
  * The machine voice: `--font-mono`. Every section label, every date and count, and the
@@ -86,15 +88,9 @@ export const metadata: Metadata = {
     other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
   },
   // Not a ranking signal — a topical fingerprint for retrieval systems that embed the head
-  // alongside the body. Derived from the profile so it cannot drift from what the page says.
-  keywords: [
-    person.name,
-    person.title,
-    ...person.focus,
-    ...skills.flatMap((group) => group.items),
-    // A withheld employer contributes no keyword — "Undisclosed" is not a topic.
-    ...roles.filter((role) => !role.withheld).map((role) => role.org),
-  ],
+  // alongside the body. Derived from the profile so it cannot drift from what the page says,
+  // and the same list the WebSite JSON-LD carries as `keywords`.
+  keywords: siteKeywords(),
   icons: {
     icon: '/favicon-2025.png?v=2',
     shortcut: '/favicon-2025.png?v=2',
@@ -113,11 +109,15 @@ export const metadata: Metadata = {
 // resolves to the same URL for every route, which previously told search engines that
 // every page was a duplicate of the homepage. Each route declares its own.
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  // Only what the WebMCP `list_posts` tool returns, so the full post bodies stay out of the
+  // client payload.
+  const posts = (await getAllBlogPosts()).map(({ title, slug, date, excerpt }) => ({ title, slug, date, excerpt }))
+
   return (
     // The font variables go on <html>, not <body>: Tailwind defines `--font-sans` and
     // `--font-mono` on :root, and there they can only see variables set on <html>. On
@@ -137,6 +137,7 @@ export default function RootLayout({
         />
         <HtmlLang />
         <PostHogProvider />
+        <WebMcpTools posts={posts} />
         <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
           {children}
           <NavigationDock />

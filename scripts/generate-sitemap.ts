@@ -117,6 +117,14 @@ async function generateSitemap() {
     urls[4].lastmod = newestPost
     urls[5].lastmod = projectsChanged
 
+    // What the site exposes to developers and agents. Changes with the tool list or the profile.
+    urls.push({
+      loc: `${BASE_URL}/developers/`,
+      lastmod: latest(lastCommitDate('src/app/developers/page.tsx', 'src/lib/webmcp.ts'), profileChanged),
+      changefreq: 'monthly',
+      priority: 0.5,
+    })
+
     // Each project's own page. English only, like the posts.
     projects.forEach((project) => {
       urls.push({
@@ -155,6 +163,7 @@ async function generateSitemap() {
     console.log(`   - Blog listing: 1`)
     console.log(`   - Projects: 1`)
     console.log(`   - Hindi translations: 3`)
+    console.log(`   - Developers: 1`)
     console.log(`   - Project pages: ${projects.length}`)
     console.log(`   - Blog posts: ${posts.length}`)
   } catch (error) {

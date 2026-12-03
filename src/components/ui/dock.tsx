@@ -15,6 +15,7 @@ import { FaXTwitter } from "react-icons/fa6"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
+import { person } from "@/data/profile"
 import { counterpartPath, LOCALE_COOKIE, localizePath, type Locale } from "@/i18n/config"
 import { shouldNudge } from "@/i18n/nudge"
 import { useI18n } from "@/i18n/useLocale"
@@ -550,7 +551,7 @@ const NavigationDock = () => {
   }
 
   const navigateToEmail = () => {
-    const email = 'soumyaranjanpanda910@gmail.com'
+    const email = person.email
     const subject = encodeURIComponent('Project Inquiry')
     const body = encodeURIComponent('Hi Soumya,\n\nI came across your portfolio and would like to discuss...')
     window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`, '_blank')
