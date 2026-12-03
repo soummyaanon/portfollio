@@ -77,9 +77,6 @@ function Masthead() {
             <span className="block">
               <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
             </span>
-            {/* The title is printed in the byline right below; repeated here for screen
-                readers and crawlers, so the page's one heading says who *and* what. */}
-            <span className="sr-only">, {person.title}</span>
           </h1>
           <div className="elevate size-[clamp(3.25rem,5.5vw,4.5rem)] shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-border">
             <PortraitViewer
