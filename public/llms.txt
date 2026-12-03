@@ -46,17 +46,41 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [X](https://x.com/SoumyapX)
 - [LinkedIn](https://www.linkedin.com/in/soumyapanda12/)
 
+## Verify
+- [GitHub profile, public repositories and contribution graph](https://github.com/soummyaanon)
+- [GitHub repositories](https://github.com/soummyaanon?tab=repositories)
+- [X](https://x.com/SoumyapX)
+- [LinkedIn](https://www.linkedin.com/in/soumyapanda12/)
+- [Bixai (studio he founded)](https://bixai.dev)
+- Engineering OS: [Visit site](https://eos.bixai.dev/) · [Source](https://github.com/soummyaanon/engineering-os)
+- Agent Island: [Download for macOS](https://github.com/soummyaanon/DEV-island-releases/releases/latest) · [Source](https://github.com/soummyaanon/DEV-island)
+- Purge: [Visit site](https://purge.bixai.dev/) · [Source](https://github.com/soummyaanon/purge) · [Homebrew tap: soummyaanon/tap](https://github.com/soummyaanon/homebrew-tap)
+- Arthion AI: [Visit site](https://arthionai.app/)
+- God of Debugger: [Visit site](https://godofdebugger.bixai.dev/) · [Source](https://github.com/soummyaanon/god-of-debugger) · [npm: @bixai/god-of-debugger](https://www.npmjs.com/package/@bixai/god-of-debugger)
+- Marcko: [Visit site](https://marcko.bixai.dev) · [Source](https://github.com/soummyaanon/Marcko)
+- Bixai Agent SDK Starter: [Visit site](https://create.bixai.dev) · [Source](https://github.com/soummyaanon/bixai-nextjs-agentsdk-statter-kit) · [npm: @bixai/create-agent-sdk-starter](https://www.npmjs.com/package/@bixai/create-agent-sdk-starter)
+- Aarekhit AI: [Visit site](https://www.aarekhit.com/)
+- Notex: [Visit site](https://noteex.vercel.app/) · [Source](https://github.com/soummyaanon/-noteX)
+- Readany: [Visit site](https://readany.vercel.app/) · [Source](https://github.com/soummyaanon/Bookish)
+- Employment and education (Wybit, Cloudoplus, Chatsguru, Visvesvaraya Technological University): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.
+- [Contact and verification page](https://soumyapanda.dev/contact/)
+
 ## For developers and agents
 This is a static personal site: there is no API, no account and nothing that needs a key. Everything is public and read-only. Overview: https://soumyapanda.dev/developers/
-In browsers that support WebMCP, every page registers these in-page tools via `document.modelContext.registerTool()`:
-- `get_profile`: The résumé of Soumyaranjan Panda, the owner of this site: title, location, focus, current work, employment history, education and skills.
-- `list_projects`: Projects built by Soumyaranjan Panda, with links, status, stack and source repository where public. Optional filters: status, featuredOnly.
-- `get_project`: Full detail for one project by id: what it does, how it works, its stack, install command and source link.
-- `list_posts`: Blog posts written by Soumyaranjan Panda, newest first, with URL, date and excerpt. Optional: limit.
-- `get_contact_info`: How to reach Soumyaranjan Panda: email, social profiles, and the studio he takes client work through.
-- `navigate_to_section`: Scroll the homepage to a section (work, github, education, projects, tools, writing), navigating there first if needed.
-- `open_page`: Navigate this tab to a page on this site: the homepage, projects, writing, the developer page, a project or a post.
+In browsers that support WebMCP, every page loads /webmcp.js, which registers these in-page tools via `document.modelContext.registerTool()`:
+- `get_profile`: Get the résumé of Soumyaranjan Panda, the owner of this site: title, focus, current work, employment history, education, skills, and the public links where each claim can be checked.
+- `list_projects`: List the projects built by Soumyaranjan Panda, with live link, status, stack, and source repository or package page where public. Optional filters: status, featuredOnly.
+- `get_project`: Get full detail for one project by id (ids come from list_projects): what it does, how it works, its stack, install command, and source and package links.
+- `list_posts`: List the blog posts written by Soumyaranjan Panda, newest first, with URL, date and excerpt. Optional: limit.
+- `get_contact_info`: Get how to reach Soumyaranjan Panda (email and public profiles), the studio he takes client work through, and where his claims can be verified.
+- `navigate_to_section`: Scroll the homepage to a section (work, github, education, projects, tools, writing), opening the homepage first if needed.
+- `open_page`: Navigate this tab to a page on this site, such as /, /projects/, /blogs/, /developers/, /contact/, a project or a post.
 - Contact: soumyaranjanpanda910@gmail.com
 
 ## Detail
 - [Complete record](https://soumyapanda.dev/llms-full.txt): full experience, education, skills, and every blog post in full.
+- [Developers llms.txt](https://soumyapanda.dev/developers/llms.txt): machine-readable files, WebMCP tools and access rules.
+- [Projects llms.txt](https://soumyapanda.dev/projects/llms.txt): every project with live, source and package links.
+- [Writing llms.txt](https://soumyapanda.dev/blogs/llms.txt): every post, linked as Markdown.
+- [Homepage as Markdown](https://soumyapanda.dev/index.md): every page has a Markdown twin at its path plus .md.
+- [Privacy](https://soumyapanda.dev/privacy/): cookieless, aggregated page analytics; no accounts, no ads.

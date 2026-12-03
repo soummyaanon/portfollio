@@ -29,7 +29,7 @@ export function projectsMetadata(locale: Locale): Metadata {
   return {
     title: meta.projectsTitle,
     description: meta.projectsDescription,
-    alternates: { canonical: path, languages: languageAlternates('/projects/') },
+    alternates: { canonical: path, languages: languageAlternates('/projects/'), types: { 'text/markdown': '/projects.md' } },
     openGraph: {
       ...OPEN_GRAPH_DEFAULTS,
       ...openGraphLocale(locale),

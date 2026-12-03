@@ -39,7 +39,12 @@ export function homeMetadata(locale: Locale): Metadata {
     description,
     // Declared per route. The root layout deliberately sets no canonical, because one set
     // there resolves to the same URL everywhere and marks every page a duplicate of this one.
-    alternates: { canonical: path, languages: languageAlternates('/') },
+    alternates: {
+      canonical: path,
+      languages: languageAlternates('/'),
+      // The Markdown twin is English; the Hindi page names it too, as the only text rendering.
+      types: { 'text/markdown': '/index.md' },
+    },
     openGraph: {
       ...OPEN_GRAPH_DEFAULTS,
       ...openGraphLocale(locale),

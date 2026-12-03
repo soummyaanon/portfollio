@@ -1,23 +1,74 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
+  "routes": [
     {
-      "source": "/:path(.*)",
+      "src": "/(.*)",
       "has": [{ "type": "host", "value": "www.soumyapanda.dev" }],
-      "destination": "https://soumyapanda.dev/:path",
-      "permanent": true
+      "status": 308,
+      "headers": { "Location": "https://soumyapanda.dev/$1" }
     },
     {
-      "source": "/:path(.*)",
+      "src": "/(.*)",
       "has": [{ "type": "host", "value": "mainportfollio.vercel.app" }],
-      "destination": "https://soumyapanda.dev/:path",
-      "permanent": true
+      "status": 308,
+      "headers": { "Location": "https://soumyapanda.dev/$1" }
     },
     {
-      "source": "/",
+      "src": "/",
+      "headers": {
+        "Vary": "Accept",
+        "Link": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\", </.well-known/ard.json>; rel=\"ard\"; type=\"application/json\""
+      },
+      "continue": true
+    },
+    {
+      "src": "/(?!hi/|admin/)(.+)/",
+      "headers": {
+        "Link": "</$1.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.md",
+      "headers": { "Content-Type": "text/markdown; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+      "continue": true
+    },
+    {
+      "src": "/(.*)llms(-full)?\\.txt",
+      "headers": { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+      "continue": true
+    },
+    {
+      "src": "/\\.well-known/ard\\.json",
+      "headers": { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" },
+      "continue": true
+    },
+    {
+      "src": "/",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "headers": { "Content-Type": "text/markdown; charset=utf-8" },
+      "dest": "/index.md"
+    },
+    {
+      "src": "/",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Claude-User|Perplexity-User).*" }],
+      "missing": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }],
+      "headers": { "Content-Type": "text/markdown; charset=utf-8" },
+      "dest": "/index.md"
+    },
+    {
+      "src": "/",
       "has": [{ "type": "cookie", "key": "lang", "value": "hi" }],
-      "destination": "/hi/",
-      "permanent": false
+      "status": 307,
+      "headers": { "Location": "/hi/" }
+    },
+    { "handle": "filesystem" },
+    {
+      "src": "/(.*)",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "status": 404,
+      "headers": { "Content-Type": "text/markdown; charset=utf-8", "Vary": "Accept" },
+      "dest": "/404.md"
     }
   ]
 }

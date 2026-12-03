@@ -507,7 +507,7 @@ function Skills() {
           >
             {groups.flatMap((group) =>
               group.items.map((item) => (
-                <span key={item} className="shrink-0 text-body text-foreground/85">
+                <span key={item} className="tool-item">
                   <ToolMark name={item} />
                 </span>
               )),
@@ -553,6 +553,35 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
   )
 }
 
+/**
+ * The site's own pages beyond the dock: where to get in touch and check the claims above,
+ * what the site exposes to agents, and the privacy notice. Plain links in the static HTML,
+ * so a crawler on the homepage finds them. English in both languages: these pages are.
+ */
+const SITE_LINKS = [
+  { href: '/contact/', label: 'Contact & verify' },
+  { href: '/developers/', label: 'Developers & agents' },
+  { href: '/privacy/', label: 'Privacy' },
+] as const
+
+function SiteLinks() {
+  const { locale } = useI18n()
+
+  return (
+    <nav aria-label="Site" lang={locale === 'en' ? undefined : 'en'} className="measure-column mt-[var(--space-section)]">
+      <ul className="field-label flex flex-wrap justify-center gap-x-6 gap-y-2 text-muted-foreground">
+        {SITE_LINKS.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="underline-offset-4 transition-colors hover:text-foreground hover:underline">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 export function HumanView({
   posts,
   contributions,
@@ -573,6 +602,7 @@ export function HumanView({
       <Skills />
       <Writing posts={posts} />
       <Workbench slides={workbench} />
+      <SiteLinks />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, type CSSProperties } from 'react'
+import React, { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { motion } from 'motion/react'
 
 export interface ContributionData {
@@ -33,18 +33,7 @@ const MONTHS = [
   'Dec',
 ]
 
-/**
- * Five steps from the page's grey into the accent: an empty day is the zinc of the page's
- * hairlines, and each level up is lighter and a little cooler, from slate through ice blue to
- * pale lavender for the busiest days. Chroma stays low so the grid still reads as one tone.
- */
-const CONTRIBUTION_GREYS = [
-  'oklch(0.2739 0.0055 286)', // Level 0 — no contributions
-  'oklch(0.4200 0.0200 240)', // Level 1
-  'oklch(0.5800 0.0400 235)', // Level 2
-  'oklch(0.7400 0.0600 250)', // Level 3
-  'oklch(0.8800 0.0700 290)', // Level 4 — highest
-]
+// The five level colours live in globals.css (.contribution-graph td[data-level]).
 
 // Sized so all 53 weeks fill the reading column without a horizontal scroll, on a phone too.
 const CELL_SIZE = 'clamp(0.3rem, 0.78vw, 0.6875rem)'
@@ -58,6 +47,11 @@ export function ContributionGraph({
   footer,
 }: ContributionGraphProps) {
   const [hoveredDay, setHoveredDay] = useState<ContributionData | null>(null)
+  // The day cells are drawn after hydration. They carry no text, only colour, and as static
+  // HTML they were most of the homepage's markup; before they arrive each row is one empty
+  // cell of the same height, so nothing moves when they do.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 })
   const graphStyle = useMemo(
     () =>
@@ -74,8 +68,6 @@ export function ContributionGraph({
       }) as CSSProperties,
     [],
   )
-
-  const contributionColors = CONTRIBUTION_GREYS
 
   // Generate all days for the year
   const yearData = useMemo(() => {
@@ -201,6 +193,16 @@ export function ContributionGraph({
     }
   }
 
+  /** Finds the hovered day from the cell's position: its column is the week, its row the weekday. */
+  const handleGridHover = (event: React.MouseEvent<HTMLTableSectionElement>) => {
+    const cell = (event.target as HTMLElement).closest('td')
+    const row = cell?.parentElement
+    if (!cell || !(row instanceof HTMLTableRowElement)) return
+    const day = yearData[cell.cellIndex * 7 + row.sectionRowIndex]
+    if (day?.date) handleDayHover(day, event)
+    else handleDayLeave()
+  }
+
   const handleDayLeave = () => {
     setHoveredDay(null)
   }
@@ -246,49 +248,22 @@ export function ContributionGraph({
             </tr>
           </thead>
 
-          {/* Day Grid */}
-          <tbody>
+          {/* Day Grid. Each day is a bare cell carrying its level; the square, its colour
+              and the hover ring are drawn by CSS (.contribution-graph in globals.css), and
+              one pair of handlers on the body serves every cell. 371 cells with a class
+              list, an inline style and a title each were over half the homepage's markup,
+              burying its text for every reader that measures text against markup. */}
+          <tbody onMouseOver={handleGridHover} onMouseLeave={handleDayLeave}>
             {Array.from({ length: 7 }, (_, dayIndex) => (
               <tr key={dayIndex}>
-                {Array.from({ length: 53 }, (_, weekIndex) => {
-                  const dayData = yearData[weekIndex * 7 + dayIndex]
-                  if (!dayData || !dayData.date) {
-                    return (
-                      <td key={weekIndex} className="p-0">
-                        <div
-                          className="rounded-[3px]"
-                          style={{
-                            height: 'var(--cell-size)',
-                            width: 'var(--cell-size)',
-                          }}
-                        ></div>
-                      </td>
-                    )
-                  }
-
-                  return (
-                    <td
-                      key={weekIndex}
-                      className="cursor-pointer p-0"
-                      onMouseEnter={(e) => handleDayHover(dayData, e)}
-                      onMouseLeave={handleDayLeave}
-                      title={
-                        showTooltips
-                          ? `${formatDate(dayData.date)}: ${getContributionText(dayData.count)}`
-                          : undefined
-                      }
-                    >
-                      <div
-                        className="rounded-[3px] transition-colors hover:ring-1 hover:ring-foreground/60"
-                        style={{
-                          height: 'var(--cell-size)',
-                          width: 'var(--cell-size)',
-                          backgroundColor: contributionColors[dayData.level],
-                        }}
-                      />
-                    </td>
-                  )
-                })}
+                {mounted ? (
+                  Array.from({ length: 53 }, (_, weekIndex) => {
+                    const dayData = yearData[weekIndex * 7 + dayIndex]
+                    return dayData?.date ? <td key={weekIndex} data-level={dayData.level} /> : <td key={weekIndex} />
+                  })
+                ) : (
+                  <td colSpan={53} />
+                )}
               </tr>
             ))}
           </tbody>

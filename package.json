@@ -8,14 +8,15 @@
     "build": "npm run generate && node scripts/build-admin.mjs && next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "npm run generate-llms && vitest run",
+    "test": "npm run generate-llms && npm run generate-agent-files && vitest run",
     "test:watch": "vitest",
     "verify:output": "tsx scripts/verify-output.ts",
-    "generate": "npm run prepare-avatar && npm run generate-github && npm run generate-sitemap && npm run generate-llms",
+    "generate": "npm run prepare-avatar && npm run generate-github && npm run generate-sitemap && npm run generate-llms && npm run generate-agent-files",
     "prepare-avatar": "npx tsx scripts/prepare-avatar.ts",
     "generate-github": "npx tsx scripts/generate-github.ts",
     "generate-sitemap": "npx tsx scripts/generate-sitemap.ts",
-    "generate-llms": "npx tsx scripts/generate-llms.ts"
+    "generate-llms": "npx tsx scripts/generate-llms.ts",
+    "generate-agent-files": "npx tsx scripts/generate-agent-files.ts"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

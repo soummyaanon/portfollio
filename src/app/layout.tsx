@@ -10,8 +10,6 @@ import { PostHogProvider } from '../components/PostHogProvider'
 import { OPEN_GRAPH_DEFAULTS, SITE_URL, siteKeywords } from '@/lib/seo'
 import { person, studio } from '@/data/profile'
 import { HtmlLang } from '@/i18n/HtmlLang'
-import { WebMcpTools } from '@/components/WebMcpTools'
-import { getAllBlogPosts } from '@/lib/blogs'
 
 /**
  * The machine voice: `--font-mono`. Every section label, every date and count, and the
@@ -109,15 +107,11 @@ export const metadata: Metadata = {
 // resolves to the same URL for every route, which previously told search engines that
 // every page was a duplicate of the homepage. Each route declares its own.
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  // Only what the WebMCP `list_posts` tool returns, so the full post bodies stay out of the
-  // client payload.
-  const posts = (await getAllBlogPosts()).map(({ title, slug, date, excerpt }) => ({ title, slug, date, excerpt }))
-
   return (
     // The font variables go on <html>, not <body>: Tailwind defines `--font-sans` and
     // `--font-mono` on :root, and there they can only see variables set on <html>. On
@@ -135,9 +129,13 @@ export default async function RootLayout({
           href="/llms-full.txt"
           title="llms-full.txt"
         />
+        <link rel="ard" type="application/json" href="/.well-known/ard.json" />
         <HtmlLang />
         <PostHogProvider />
-        <WebMcpTools posts={posts} />
+        {/* The WebMCP tools: a plain static script, not a bundled component, so each
+            registerTool() call is readable as written (see public/webmcp.js). Async, so React
+            hoists it into <head>; it does nothing in browsers without document.modelContext. */}
+        <script async src="/webmcp.js" />
         <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
           {children}
           <NavigationDock />
