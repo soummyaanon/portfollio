@@ -11,10 +11,11 @@
     "test": "npm run generate-llms && npm run generate-agent-files && vitest run",
     "test:watch": "vitest",
     "verify:output": "tsx scripts/verify-output.ts",
-    "generate": "npm run prepare-avatar && npm run generate-github && npm run generate-sitemap && npm run generate-llms && npm run generate-agent-files",
+    "generate": "npm run prepare-avatar && npm run generate-github && npm run generate-sitemap && npm run generate-feed && npm run generate-llms && npm run generate-agent-files",
     "prepare-avatar": "npx tsx scripts/prepare-avatar.ts",
     "generate-github": "npx tsx scripts/generate-github.ts",
     "generate-sitemap": "npx tsx scripts/generate-sitemap.ts",
+    "generate-feed": "npx tsx scripts/generate-feed.ts",
     "generate-llms": "npx tsx scripts/generate-llms.ts",
     "generate-agent-files": "npx tsx scripts/generate-agent-files.ts"
   },

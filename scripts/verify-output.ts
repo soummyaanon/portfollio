@@ -70,6 +70,13 @@ for (const machineFile of ['llms.txt', 'llms-full.txt']) {
   read(machineFile)
 }
 
+// The RSS feed: every post, by its canonical URL, with absolute links in the full content.
+const feed = read('feed.xml')
+assert(feed.includes('<rss version="2.0"'), 'feed.xml must be RSS 2.0')
+assert(feed.includes(`<atom:link href="${person.site}/feed.xml" rel="self"`), 'feed.xml must declare its own URL')
+assert(!/(src|href)="\/(?!\/)/.test(feed), 'feed.xml must not contain root-relative links')
+assert(homepage.includes('type="application/rss+xml" href="/feed.xml"'), 'Homepage must advertise the RSS feed')
+
 
 // Agent-facing files: Markdown twins with frontmatter, scoped llms.txt files, the trust pages
 // and the WebMCP script with its data.

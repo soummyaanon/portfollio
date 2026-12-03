@@ -74,3 +74,5 @@ public/contact/
 public/privacy/
 public/.well-known/ard.json
 public/webmcp-data.json
+# Built by scripts/generate-feed.ts
+public/feed.xml
