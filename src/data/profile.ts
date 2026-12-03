@@ -47,6 +47,8 @@ export interface Person {
   readonly focus: readonly string[]
   readonly interests: readonly string[]
   readonly links: readonly Link[]
+  /** The address the dock's mail button opens, already public on every page. */
+  readonly email: string
 }
 
 export interface Role {
@@ -161,6 +163,7 @@ export const person: Person = {
     { label: 'X', url: 'https://x.com/SoumyapX' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/soumyapanda12/' },
   ],
+  email: 'soumyaranjanpanda910@gmail.com',
 }
 
 export const roles: readonly Role[] = [
@@ -315,7 +318,8 @@ export const skills: readonly SkillGroup[] = [
   {
     id: 'workflow',
     label: 'Workflow',
-    items: ['Git', 'Claude Code'],
+    // Vercel: this site and several of the projects (Notex, Readany) are deployed on it.
+    items: ['Git', 'Vercel', 'Claude Code'],
   },
 ]
 

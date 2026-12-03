@@ -13,6 +13,7 @@ const recoveryLinks = [
   { href: '/', label: 'Homepage', detail: 'profile, experience, and current work' },
   { href: '/projects/', label: 'Projects', detail: 'products and open-source work' },
   { href: '/blogs/', label: 'Writing', detail: 'articles on agents and software engineering' },
+  { href: '/developers/', label: 'Developers', detail: 'what the site exposes to developers and agents' },
   { href: '/sitemap.xml', label: 'Sitemap', detail: 'complete index of public pages' },
   { href: '/llms.txt', label: 'llms.txt', detail: 'short agent-readable site guide' },
   { href: '/llms-full.txt', label: 'llms-full.txt', detail: 'complete machine-readable record' },

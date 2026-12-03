@@ -30,7 +30,7 @@ export default function GitHubContributions() {
   // rather than rendering an empty grid that looks like a year of no work.
   if (YEARS.length === 0 || year === undefined) {
     return (
-      <section>
+      <section id="github" className="scroll-mt-8">
         <SectionHead index="02" label={t.sections.github} />
         <p className="measure-prose mt-[var(--space-group)] text-center text-fine text-muted-foreground">
           {t.github.unavailable}
@@ -44,7 +44,7 @@ export default function GitHubContributions() {
   const days = entry?.days ?? []
 
   return (
-    <section>
+    <section id="github" className="scroll-mt-8">
       <SectionHead index="02" label={t.sections.github} />
 
       {/* Centred on the page axis like every other band, and capped at the reading column

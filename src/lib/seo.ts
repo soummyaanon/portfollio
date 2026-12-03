@@ -63,6 +63,24 @@ export function isoDateTime(date: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+05:30` : date
 }
 
+/**
+ * The terms the site is about, in one list: the homepage's meta keywords, the WebSite's
+ * `keywords` and (with interests and per-role stacks) the Person's `knowsAbout` all come
+ * from the same profile records, so a product name cannot appear in one and not the others.
+ */
+export function siteKeywords(): string[] {
+  return unique([
+    person.name,
+    ...person.alternateNames,
+    person.title,
+    ...person.focus,
+    ...skills.flatMap((group) => [...group.items]),
+    // A withheld employer contributes no keyword — "Undisclosed" is not a topic.
+    ...roles.filter((role) => !role.withheld).map((role) => role.org),
+    studio.name,
+  ])
+}
+
 export const PERSON_ID = `${SITE_URL}/#person`
 export const WEBSITE_ID = `${SITE_URL}/#website`
 
@@ -166,6 +184,7 @@ export function personSchema(description: string): JsonLd {
     // file is not a page — it would emit /avatar.jpg/ and resolve to nothing.
     image: `${SITE_URL}${person.avatar}`,
     sameAs: person.links.map((link) => link.url),
+    email: `mailto:${person.email}`,
     address: {
       '@type': 'PostalAddress',
       // ISO 3166 code, not the display name: the page says "Bharat", which a parser
@@ -301,7 +320,9 @@ export function websiteSchema(description: string): JsonLd {
     name: `${person.name} — ${person.title}`,
     description,
     inLanguage: 'en',
+    keywords: siteKeywords().join(', '),
     publisher: { '@id': PERSON_ID },
+    author: { '@id': PERSON_ID },
   }
 }
 

@@ -77,6 +77,9 @@ function Masthead() {
             <span className="block">
               <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
             </span>
+            {/* The title is printed in the byline right below; repeated here for screen
+                readers and crawlers, so the page's one heading says who *and* what. */}
+            <span className="sr-only">, {person.title}</span>
           </h1>
           <div className="elevate size-[clamp(3.25rem,5.5vw,4.5rem)] shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-border">
             <PortraitViewer
@@ -254,7 +257,7 @@ function Work() {
   } = useI18n()
 
   return (
-    <section className="mt-[var(--space-section)]">
+    <section id="work" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="01" label={t.sections.work} note={pad(roles.length)} />
 
       <ol className="measure-column mt-[var(--space-group)] divide-y divide-border/60">
@@ -276,7 +279,7 @@ function Education() {
   } = useI18n()
 
   return (
-    <section className="mt-[var(--space-section)]">
+    <section id="education" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="03" label={t.sections.education} />
 
       {/* One line per entry, in the Work section's voice: a small emblem, the institution, the
@@ -442,7 +445,7 @@ function Projects() {
   const featured = projects.filter((project) => project.featured)
 
   return (
-    <section className="mt-[var(--space-section)]">
+    <section id="projects" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="04" label={t.sections.selectedWork} note={pad(featured.length)} />
 
       <div className="measure-column mt-[var(--space-group)] border border-border bg-border">
@@ -492,7 +495,7 @@ function Skills() {
   const rails = [skills.slice(0, 2), skills.slice(2)]
 
   return (
-    <section className="mt-[var(--space-section)]">
+    <section id="tools" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="05" label={t.sections.tools} />
 
       {/* The fade is a mask, not two gradient overlays: it works over any background, so it
@@ -524,7 +527,7 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
   if (posts.length === 0) return null
 
   return (
-    <section className="mt-[var(--space-section)]">
+    <section id="writing" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="06" label={t.sections.writing} note={pad(posts.length)} />
       <ol className="measure-column mt-[var(--space-group)]">
         {posts.map((post) => (

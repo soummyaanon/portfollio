@@ -24,6 +24,7 @@ import {
   studio,
 } from '../src/data/profile'
 import { getAllBlogPosts } from '../src/lib/blogs'
+import { WEBMCP_TOOLS } from '../src/lib/webmcp'
 
 const BASE_URL = person.site
 
@@ -111,6 +112,21 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
   for (const link of person.links) {
     out.push(`- [${link.label}](${link.url})`)
   }
+  out.push('')
+
+  out.push('## For developers and agents')
+  out.push(
+    'This is a static personal site: there is no API, no account and nothing that needs a key. ' +
+      `Everything is public and read-only. Overview: ${BASE_URL}/developers/`,
+  )
+  out.push(
+    'In browsers that support WebMCP, every page registers these in-page tools via ' +
+      '`document.modelContext.registerTool()`:',
+  )
+  for (const tool of WEBMCP_TOOLS) {
+    out.push(`- \`${tool.name}\`: ${tool.description}`)
+  }
+  out.push(`- Contact: ${person.email}`)
   out.push('')
 
   out.push('## Detail')
