@@ -1,0 +1,46 @@
+# After Vercel finishes deploying a master commit to production, submit the live sitemap to
+# IndexNow (Bing and the other IndexNow engines) so changes are recrawled within minutes.
+# Vercel reports its deploy as a commit status named "Vercel", so this waits for that.
+name: IndexNow
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Wait for the Vercel production deploy
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for attempt in $(seq 1 60); do
+            state=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/status" \
+              --jq '[.statuses[] | select(.context == "Vercel")][0].state // "missing"')
+            echo "Vercel: $state"
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) echo "Vercel deploy failed; nothing to submit"; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "Timed out waiting for Vercel"; exit 1
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Submit to IndexNow
+        run: node scripts/indexnow.mjs
