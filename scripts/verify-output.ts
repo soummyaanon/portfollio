@@ -70,6 +70,11 @@ for (const machineFile of ['llms.txt', 'llms-full.txt']) {
   read(machineFile)
 }
 
+// IndexNow ownership key: the file must serve exactly the key scripts/indexnow.mjs submits.
+const indexNowKey = 'ebb5148f0c80de071ed021fc9e182a16'
+assert(read(`${indexNowKey}.txt`).trim() === indexNowKey, 'The IndexNow key file must contain its key')
+assert(fs.readFileSync(path.join(process.cwd(), 'scripts', 'indexnow.mjs'), 'utf-8').includes(`'${indexNowKey}'`), 'scripts/indexnow.mjs must submit the published key')
+
 // The RSS feed: every post, by its canonical URL, with absolute links in the full content.
 const feed = read('feed.xml')
 assert(feed.includes('<rss version="2.0"'), 'feed.xml must be RSS 2.0')
