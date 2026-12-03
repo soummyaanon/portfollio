@@ -130,6 +130,7 @@ export default function RootLayout({
           title="llms-full.txt"
         />
         <link rel="ard" type="application/json" href="/.well-known/ard.json" />
+        <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Soumyaranjan Panda — Writing" />
         <HtmlLang />
         <PostHogProvider />
         {/* The WebMCP tools: a plain static script, not a bundled component, so each
