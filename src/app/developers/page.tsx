@@ -1,8 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
-
-import { BenchRails } from '@/components/document/BenchRails'
+import { InfoPage, Row, Section } from '@/components/InfoPage'
 import { JsonLd } from '@/components/JsonLd'
 import { person, projects, studio } from '@/data/profile'
 import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, WEBSITE_ID } from '@/lib/seo'
@@ -14,7 +11,7 @@ const DESCRIPTION = `What soumyapanda.dev exposes to developers and AI agents: m
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: '/developers/' },
+  alternates: { canonical: '/developers/', types: { 'text/markdown': '/developers.md' } },
   openGraph: {
     ...OPEN_GRAPH_DEFAULTS,
     url: '/developers/',
@@ -27,6 +24,13 @@ export const metadata: Metadata = {
 const RESOURCES = [
   { href: '/llms.txt', label: 'llms.txt', detail: 'Short agent-readable guide to the site: who, what, and where the detail lives.' },
   { href: '/llms-full.txt', label: 'llms-full.txt', detail: 'The complete record: experience, education, skills, projects and every post in full.' },
+  { href: '/developers/llms.txt', label: 'developers/llms.txt', detail: 'This page as a scoped llms.txt: machine-readable files, WebMCP tools and access rules.' },
+  { href: '/projects/llms.txt', label: 'projects/llms.txt', detail: 'Scoped llms.txt for the projects, with live, source and package links.' },
+  { href: '/blogs/llms.txt', label: 'blogs/llms.txt', detail: 'Scoped llms.txt for the writing, linking each post as Markdown.' },
+  { href: '/index.md', label: 'Markdown pages', detail: 'Every page has a Markdown twin: append .md to its path (/index.md for the homepage), or request it with Accept: text/markdown.' },
+  { href: '/agents.md', label: 'agents.md', detail: 'Instructions for AI agents: what the site is, what to read, and how to cite it.' },
+  { href: '/auth.md', label: 'auth.md', detail: 'No authentication: every resource is public and anonymous, and there is no agent registration.' },
+  { href: '/.well-known/ard.json', label: 'ard.json', detail: 'Agentic Resource Discovery catalog listing the agent-readable resources above.' },
   { href: '/sitemap.xml', label: 'sitemap.xml', detail: 'Every canonical page with its last-modified date.' },
   { href: '/robots.txt', label: 'robots.txt', detail: 'All crawlers, AI crawlers included, are allowed everywhere.' },
 ] as const
@@ -35,43 +39,20 @@ const openSource = projects.filter((project) => project.source)
 
 const github = person.links.find((link) => link.label === 'GitHub')
 
-function Section({ id, title, children }: { readonly id: string; readonly title: string; readonly children: React.ReactNode }) {
-  return (
-    <section id={id} className="mt-[var(--space-section)]">
-      <h2 className="field-label tracking-[0.26em] text-muted-foreground">{title}</h2>
-      <div className="mt-[var(--space-group)]">{children}</div>
-    </section>
-  )
-}
-
-function Row({ label, detail, href, external }: { readonly label: string; readonly detail: string; readonly href?: string; readonly external?: boolean }) {
-  const name = <span className="font-display text-body text-foreground underline-offset-4 group-hover:underline">{label}</span>
-  const body = <span className="text-body text-muted-foreground">{detail}</span>
-  const className = 'group grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6'
-
-  return (
-    <li className="border-b border-border">
-      {href ? (
-        <a href={href} className={className} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-          {name}
-          {body}
-        </a>
-      ) : (
-        <div className={className}>
-          <code className="font-mono text-body text-foreground">{label}</code>
-          {body}
-        </div>
-      )}
-    </li>
-  )
-}
-
 export default function DevelopersPage() {
   const url = absoluteUrl('/developers/')
 
   return (
-    <main className="bench measure-page pb-[var(--space-foot)] pt-[clamp(2.5rem,6vw,5rem)]">
-      <BenchRails />
+    <InfoPage
+      title={TITLE}
+      lead={
+        <p>
+          This is the personal site of {person.name} ({person.title}). It is a static site: there is no API, no
+          account, no sandbox and nothing that needs a key. Everything below is public, read-only and free to use.
+          Please cite the canonical page URL.
+        </p>
+      }
+    >
       <JsonLd
         json={graph(
           {
@@ -90,23 +71,6 @@ export default function DevelopersPage() {
           ]),
         )}
       />
-
-      <Link
-        href="/"
-        className="group inline-flex items-center gap-2 text-caption uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
-        Home
-      </Link>
-
-      <header className="mt-[var(--space-group)] border-b border-border pb-[var(--space-section)]">
-        <h1 className="font-display text-display leading-[0.9] tracking-[-0.02em] text-foreground">{TITLE}</h1>
-        <p className="mt-[var(--space-group)] max-w-[60ch] text-lead leading-[1.5] text-foreground/85">
-          This is the personal site of {person.name} ({person.title}).
-          It is a static site: there is no API, no account, no sandbox and nothing that needs a key. Everything
-          below is public, read-only and free to use. Please cite the canonical page URL.
-        </p>
-      </header>
 
       <Section id="resources" title="Machine-readable resources">
         <ul className="border-t border-border">
@@ -156,8 +120,10 @@ export default function DevelopersPage() {
               <Row key={link.url} label={link.label} detail={link.url.replace('https://', '')} href={link.url} external />
             ))}
           <Row label={studio.name} detail={`${studio.url.replace('https://', '')}: the studio ${person.givenName} founded and takes client work through.`} href={studio.url} external />
+          <Row label="Contact page" detail="Every way to get in touch, and where each claim on this site can be checked." href="/contact/" />
+          <Row label="Privacy" detail="What the site collects (aggregate, cookieless page analytics) and what it does not." href="/privacy/" />
         </ul>
       </Section>
-    </main>
+    </InfoPage>
   )
 }

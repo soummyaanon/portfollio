@@ -43,6 +43,17 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://soumyapanda.dev/contact/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://soumyapanda.dev/privacy/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://soumyapanda.dev/projects/engineering-os/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>

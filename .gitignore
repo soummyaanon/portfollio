@@ -65,3 +65,12 @@ CNAME
 # Built from the TinaCMS upload by scripts/prepare-avatar.ts
 /public/generated
 /tina/__generated__
+# Built by scripts/generate-agent-files.ts
+public/*.md
+public/projects/
+public/blogs/
+public/developers/
+public/contact/
+public/privacy/
+public/.well-known/ard.json
+public/webmcp-data.json

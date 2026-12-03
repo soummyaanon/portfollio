@@ -25,6 +25,7 @@ import {
 } from '../src/data/profile'
 import { getAllBlogPosts } from '../src/lib/blogs'
 import { WEBMCP_TOOLS } from '../src/lib/webmcp'
+import { historyClaims, profileProofs, projectProofs } from '../src/data/verify'
 
 const BASE_URL = person.site
 
@@ -114,13 +115,27 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
   }
   out.push('')
 
+  // Where each claim can be checked somewhere other than this site.
+  out.push('## Verify')
+  for (const proof of profileProofs()) {
+    out.push(`- [${proof.label}](${proof.url})`)
+  }
+  for (const project of projectProofs()) {
+    out.push(`- ${project.name}: ${project.links.map((proof) => `[${proof.label}](${proof.url})`).join(' · ')}`)
+  }
+  out.push(
+    `- Employment and education (${historyClaims().map((entry) => entry.name).join(', ')}): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.`,
+  )
+  out.push(`- [Contact and verification page](${BASE_URL}/contact/)`)
+  out.push('')
+
   out.push('## For developers and agents')
   out.push(
     'This is a static personal site: there is no API, no account and nothing that needs a key. ' +
       `Everything is public and read-only. Overview: ${BASE_URL}/developers/`,
   )
   out.push(
-    'In browsers that support WebMCP, every page registers these in-page tools via ' +
+    'In browsers that support WebMCP, every page loads /webmcp.js, which registers these in-page tools via ' +
       '`document.modelContext.registerTool()`:',
   )
   for (const tool of WEBMCP_TOOLS) {
@@ -131,6 +146,11 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
 
   out.push('## Detail')
   out.push(`- [Complete record](${BASE_URL}/llms-full.txt): full experience, education, skills, and every blog post in full.`)
+  out.push(`- [Developers llms.txt](${BASE_URL}/developers/llms.txt): machine-readable files, WebMCP tools and access rules.`)
+  out.push(`- [Projects llms.txt](${BASE_URL}/projects/llms.txt): every project with live, source and package links.`)
+  out.push(`- [Writing llms.txt](${BASE_URL}/blogs/llms.txt): every post, linked as Markdown.`)
+  out.push(`- [Homepage as Markdown](${BASE_URL}/index.md): every page has a Markdown twin at its path plus .md.`)
+  out.push(`- [Privacy](${BASE_URL}/privacy/): cookieless, aggregated page analytics; no accounts, no ads.`)
   out.push('')
 
   return out.join('\n')

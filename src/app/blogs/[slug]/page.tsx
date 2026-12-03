@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       authors: [{ name: person.name }],
       alternates: {
         canonical: canonicalUrl,
+        types: { 'text/markdown': `/blogs/${post.slug}.md` },
       },
       openGraph: {
         siteName: person.name,

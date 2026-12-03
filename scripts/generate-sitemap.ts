@@ -125,6 +125,20 @@ async function generateSitemap() {
       priority: 0.5,
     })
 
+    // How to get in touch and where each claim can be checked; the privacy notice.
+    urls.push({
+      loc: `${BASE_URL}/contact/`,
+      lastmod: latest(lastCommitDate('src/app/contact/page.tsx', 'src/data/verify.ts'), profileChanged, projectsChanged),
+      changefreq: 'monthly',
+      priority: 0.5,
+    })
+    urls.push({
+      loc: `${BASE_URL}/privacy/`,
+      lastmod: lastCommitDate('src/app/privacy/page.tsx', 'src/data/privacy.ts'),
+      changefreq: 'yearly',
+      priority: 0.3,
+    })
+
     // Each project's own page. English only, like the posts.
     projects.forEach((project) => {
       urls.push({
@@ -163,7 +177,7 @@ async function generateSitemap() {
     console.log(`   - Blog listing: 1`)
     console.log(`   - Projects: 1`)
     console.log(`   - Hindi translations: 3`)
-    console.log(`   - Developers: 1`)
+    console.log(`   - Developers, contact, privacy: 3`)
     console.log(`   - Project pages: ${projects.length}`)
     console.log(`   - Blog posts: ${posts.length}`)
   } catch (error) {

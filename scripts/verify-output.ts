@@ -70,6 +70,50 @@ for (const machineFile of ['llms.txt', 'llms-full.txt']) {
   read(machineFile)
 }
 
+
+// Agent-facing files: Markdown twins with frontmatter, scoped llms.txt files, the trust pages
+// and the WebMCP script with its data.
+function markdownTwin(relativePath: string) {
+  const markdown = read(relativePath)
+  assert(markdown.startsWith('---\ntitle: '), `${relativePath} must open with frontmatter carrying a title`)
+  assert(/\ncanonical: https:\/\//.test(markdown), `${relativePath} frontmatter must carry a canonical URL`)
+  assert(/\n# /.test(markdown), `${relativePath} must contain a Markdown heading`)
+}
+markdownTwin('index.md')
+for (const pathname of sitemapUrls.filter((url) => url !== '/' && !url.startsWith('/hi/'))) {
+  const bare = pathname.replace(/^\/|\/$/g, '')
+  markdownTwin(`${bare}.md`)
+  markdownTwin(`${bare}/index.md`)
+  const html = read(`${bare}/index.html`)
+  assert(
+    html.includes(`<link rel="alternate" type="text/markdown" href="${person.site}/${bare}.md"/>`) ||
+      html.includes(`<link rel="alternate" type="text/markdown" href="/${bare}.md"/>`),
+    `${pathname} must advertise its Markdown twin`,
+  )
+}
+assert(homepage.includes('type="text/markdown"'), 'Homepage must advertise /index.md')
+for (const href of ['/developers/', '/contact/', '/privacy/']) {
+  assert(homepage.includes(`href="${href}"`), `Homepage must link to ${href}`)
+}
+assert(homepage.includes('src="/webmcp.js"'), 'Homepage must load /webmcp.js')
+for (const scoped of ['developers/llms.txt', 'projects/llms.txt', 'blogs/llms.txt']) {
+  assert(read(scoped).startsWith('# '), `${scoped} must start with a Markdown heading`)
+  assert(read('llms.txt').includes(`${person.site}/${scoped}`), `llms.txt must link to ${scoped}`)
+}
+for (const file of ['agents.md', 'auth.md', '404.md']) {
+  assert(read(file).startsWith('# '), `${file} must start with a Markdown heading`)
+}
+const ard = JSON.parse(read('.well-known/ard.json')) as { entries: { identifier: string; displayName: string; type: string; url?: string }[] }
+assert(ard.entries.length > 0, 'ard.json must list entries')
+for (const entry of ard.entries) {
+  assert(entry.identifier.startsWith('urn:air:soumyapanda.dev:'), `ARD identifier ${entry.identifier} must be a urn:air on this domain`)
+  assert(Boolean(entry.displayName && entry.type && entry.url), `ARD entry ${entry.identifier} needs displayName, type and url`)
+}
+assert(read('contact/index.html').includes(`mailto:${person.email}`), '/contact must offer email')
+const webmcp = read('webmcp.js')
+assert(/document\.modelContext\.registerTool\(\{\s*name: '/.test(webmcp), 'webmcp.js must register tools literally')
+JSON.parse(read('webmcp-data.json'))
+
 console.log(
-  `✅ Verified ${sitemapUrls.length} public pages, 404 recovery, homepage no-JS content, and machine-readable files`,
+  `✅ Verified ${sitemapUrls.length} public pages, 404 recovery, homepage no-JS content, machine-readable files, Markdown twins and agent files`,
 )

@@ -77,7 +77,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   return {
     title: titleFor(project),
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: { 'text/markdown': `${path.replace(/\/$/, '')}.md` } },
     openGraph: {
       type: 'website',
       siteName: person.name,

@@ -132,9 +132,18 @@ export function organisationSchemas(): JsonLd[] {
     name: studio.name,
     url: studio.url,
     founder: { '@id': PERSON_ID },
+    // Client work goes through the studio and enquiries reach its founder by email. No
+    // address: the site's data has none for the studio, and one is not made up here.
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'client work enquiries',
+      email: person.email,
+      url: absoluteUrl('/contact/'),
+    },
   }
 
-  return [...employers, ...schools, ownStudio]
+  // The studio first: it is the one Organization on the page the owner speaks for.
+  return [ownStudio, ...employers, ...schools]
 }
 
 export const STUDIO_ID = `${SITE_URL}/#studio`

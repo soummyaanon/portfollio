@@ -108,20 +108,22 @@ describe('locale paths', () => {
 })
 
 describe('language redirect', () => {
+  // vercel.json uses `routes` (so the homepage can answer `Accept: text/markdown` before the
+  // filesystem serves index.html); a redirect is a route with a status and a Location header.
   const config = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8')) as {
-    redirects: {
-      source: string
+    routes: {
+      src?: string
       has?: { type: string; key?: string; value?: string }[]
       missing?: { type: string; key?: string }[]
-      destination: string
-      permanent: boolean
+      status?: number
+      headers?: Record<string, string>
     }[]
   }
-  const toHindi = config.redirects.filter((rule) => rule.destination === '/hi/')
+  const toHindi = config.routes.filter((rule) => rule.headers?.Location === '/hi/')
 
   it('is temporary, so a browser never caches one visitor’s language for the URL', () => {
     expect(toHindi.length).toBeGreaterThan(0)
-    for (const rule of toHindi) expect(rule.permanent).toBe(false)
+    for (const rule of toHindi) expect([302, 303, 307]).toContain(rule.status)
   })
 
   it('follows only a choice the visitor made, never the browser’s language', () => {

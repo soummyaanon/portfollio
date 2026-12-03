@@ -27,7 +27,7 @@ export function writingMetadata(locale: Locale): Metadata {
     // The root layout appends the name, so the keyword-stacked title is unnecessary here.
     title: meta.writingTitle,
     description: meta.writingDescription,
-    alternates: { canonical: path, languages: languageAlternates('/blogs/') },
+    alternates: { canonical: path, languages: languageAlternates('/blogs/'), types: { 'text/markdown': '/blogs.md' } },
     openGraph: {
       ...OPEN_GRAPH_DEFAULTS,
       ...openGraphLocale(locale),

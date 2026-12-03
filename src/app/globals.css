@@ -1304,3 +1304,57 @@ body {
   .project-focus { transition: opacity 120ms linear; }
   .project-card:hover .project-shot { transform: none; }
 }
+
+/*
+ * Contribution calendar (src/components/smoothui/ui/ContributionGraph.tsx). Each day is a
+ * bare <td data-level>; the square is its ::before, so the markup is one short tag per day.
+ *
+ * Five steps from the page's grey into the accent: an empty day is the zinc of the page's
+ * hairlines, and each level up is lighter and a little cooler, from slate through ice blue to
+ * pale lavender for the busiest days. Chroma stays low so the grid still reads as one tone.
+ */
+.contribution-graph tbody td {
+  padding: 0;
+}
+.contribution-graph tbody td::before {
+  content: '';
+  display: block;
+  height: var(--cell-size);
+  width: var(--cell-size);
+  border-radius: 3px;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+.contribution-graph tbody td[data-level] {
+  cursor: pointer;
+}
+.contribution-graph tbody td[data-level]:hover::before {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+.contribution-graph td[data-level='0']::before { background-color: oklch(0.2739 0.0055 286); }
+.contribution-graph td[data-level='1']::before { background-color: oklch(0.42 0.02 240); }
+.contribution-graph td[data-level='2']::before { background-color: oklch(0.58 0.04 235); }
+.contribution-graph td[data-level='3']::before { background-color: oklch(0.74 0.06 250); }
+.contribution-graph td[data-level='4']::before { background-color: oklch(0.88 0.07 290); }
+
+/*
+ * The tools marquee (ToolMark in src/components/document). Named classes rather than the
+ * utility lists they replace, because every tool is rendered four times (two rails, each
+ * repeated for a seamless loop) and the repeated lists were a large share of the homepage's
+ * markup. Same declarations, one place.
+ */
+@layer components {
+  .tool-item {
+    @apply shrink-0 text-body text-foreground/85;
+  }
+  .tool-mark {
+    @apply inline-flex items-baseline gap-1.5 whitespace-nowrap;
+  }
+  .tool-mark-glyph {
+    @apply inline-flex h-[1em] shrink-0 translate-y-[0.12em] items-center opacity-70 grayscale dark:opacity-80 dark:invert;
+  }
+  .tool-mark-glyph > img,
+  .tool-mark-glyph > svg {
+    height: 100%;
+    width: auto;
+  }
+}
