@@ -19,6 +19,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { currentRole, education, formatPeriod, now, person, projectPath, projects, roles, skills, studio } from '../src/data/profile'
+import { aboutFaq, aboutLead } from '../src/data/about'
 import { PRIVACY_UPDATED, privacySections } from '../src/data/privacy'
 import { historyClaims, packagePage, profileProofs, projectProofs } from '../src/data/verify'
 import { dictionary } from '../src/i18n/dictionaries'
@@ -307,6 +308,46 @@ function contactMarkdown() {
   )
 }
 
+function aboutMarkdown(posts: Posts) {
+  page(
+    {
+      title: `About ${person.name}`,
+      description: `${person.name} (${person.alternateNames.join(', ')}): ${person.title}, founder of ${studio.name}.`,
+      path: '/about/',
+    },
+    [
+      `# About ${person.name}`,
+      '',
+      aboutLead(),
+      '',
+      '## Work',
+      '',
+      `- ${link(studio.name, studio.url)}: ${studio.role}`,
+      ...roles.map((role) => `- ${role.withheld ? 'Employer not named' : role.org}: ${role.title}, ${formatPeriod(role.from, role.until)}`),
+      '',
+      '## Education',
+      '',
+      ...education.map((entry) => `- ${entry.institution}: ${entry.credential}, ${entry.field}, ${formatPeriod(entry.from, entry.until)}`),
+      '',
+      '## Projects',
+      '',
+      ...projects.map((project) => `- ${link(project.name, `${SITE}${projectPath(project.id)}`)}: ${project.tagline}`),
+      '',
+      '## Writing',
+      '',
+      ...posts.map((post) => `- ${link(post.title, `${SITE}/blogs/${post.slug}/`)} (${post.date})`),
+      '',
+      '## Profiles',
+      '',
+      ...[...person.links, ...person.elsewhere].map((entry) => `- ${link(entry.label, entry.url)}`),
+      '',
+      '## Questions',
+      '',
+      ...aboutFaq().flatMap((entry) => [`### ${entry.question}`, '', entry.answer, '']),
+    ],
+  )
+}
+
 function privacyMarkdown() {
   page(
     {
@@ -486,6 +527,7 @@ function webMcpData(posts: Posts) {
     '/',
     '/projects/',
     '/blogs/',
+    '/about/',
     '/developers/',
     '/contact/',
     '/privacy/',
@@ -594,6 +636,7 @@ async function generateAgentFiles() {
     writingMarkdown(posts)
     developersMarkdown()
     contactMarkdown()
+    aboutMarkdown(posts)
     privacyMarkdown()
     notFoundMarkdown()
     agentsMarkdown()

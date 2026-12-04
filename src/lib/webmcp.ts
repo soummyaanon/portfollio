@@ -50,7 +50,7 @@ export const WEBMCP_TOOLS = [
   {
     name: 'open_page',
     title: 'Open a page',
-    description: 'Navigate this tab to a page on this site, such as /, /projects/, /blogs/, /developers/, /contact/, a project or a post.',
+    description: 'Navigate this tab to a page on this site, such as /, /about/, /projects/, /blogs/, /developers/, /contact/, a project or a post.',
   },
 ] as const
 
