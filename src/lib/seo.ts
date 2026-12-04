@@ -192,7 +192,7 @@ export function personSchema(description: string): JsonLd {
     // Not absoluteUrl(): that appends the trailing slash every *page* URL here needs, and a
     // file is not a page — it would emit /avatar.jpg/ and resolve to nothing.
     image: `${SITE_URL}${person.avatar}`,
-    sameAs: person.links.map((link) => link.url),
+    sameAs: [...person.links, ...person.elsewhere].map((link) => link.url),
     email: `mailto:${person.email}`,
     address: {
       '@type': 'PostalAddress',

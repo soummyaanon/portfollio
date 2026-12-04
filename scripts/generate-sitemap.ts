@@ -125,6 +125,14 @@ async function generateSitemap() {
       priority: 0.5,
     })
 
+    // Who he is, in prose: the page meant to answer a search for the name.
+    urls.push({
+      loc: `${BASE_URL}/about/`,
+      lastmod: latest(lastCommitDate('src/app/about/page.tsx', 'src/data/about.ts'), newestPost, profileChanged, projectsChanged),
+      changefreq: 'monthly',
+      priority: 0.9,
+    })
+
     // How to get in touch and where each claim can be checked; the privacy notice.
     urls.push({
       loc: `${BASE_URL}/contact/`,
@@ -177,7 +185,7 @@ async function generateSitemap() {
     console.log(`   - Blog listing: 1`)
     console.log(`   - Projects: 1`)
     console.log(`   - Hindi translations: 3`)
-    console.log(`   - Developers, contact, privacy: 3`)
+    console.log(`   - About, developers, contact, privacy: 4`)
     console.log(`   - Project pages: ${projects.length}`)
     console.log(`   - Blog posts: ${posts.length}`)
   } catch (error) {

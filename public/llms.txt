@@ -45,12 +45,18 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [GitHub](https://github.com/soummyaanon)
 - [X](https://x.com/SoumyapX)
 - [LinkedIn](https://www.linkedin.com/in/soumyapanda12/)
+- [DEV](https://dev.to/soummyaanon)
+- [Hashnode](https://hashnode.com/@Soumyaranjan)
+- [Peerlist](https://peerlist.io/somyaranjan)
 
 ## Verify
 - [GitHub profile, public repositories and contribution graph](https://github.com/soummyaanon)
 - [GitHub repositories](https://github.com/soummyaanon?tab=repositories)
 - [X](https://x.com/SoumyapX)
 - [LinkedIn](https://www.linkedin.com/in/soumyapanda12/)
+- [DEV](https://dev.to/soummyaanon)
+- [Hashnode](https://hashnode.com/@Soumyaranjan)
+- [Peerlist](https://peerlist.io/somyaranjan)
 - [Bixai (studio he founded)](https://bixai.dev)
 - Engineering OS: [Visit site](https://eos.bixai.dev/) · [Source](https://github.com/soummyaanon/engineering-os)
 - Agent Island: [Download for macOS](https://github.com/soummyaanon/DEV-island-releases/releases/latest) · [Source](https://github.com/soummyaanon/DEV-island)
@@ -63,6 +69,7 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - Notex: [Visit site](https://noteex.vercel.app/) · [Source](https://github.com/soummyaanon/-noteX)
 - Readany: [Visit site](https://readany.vercel.app/) · [Source](https://github.com/soummyaanon/Bookish)
 - Employment and education (Wybit, Cloudoplus, Chatsguru, Visvesvaraya Technological University): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.
+- [About Soumyaranjan Panda](https://soumyapanda.dev/about/)
 - [Contact and verification page](https://soumyapanda.dev/contact/)
 
 ## For developers and agents
@@ -74,7 +81,7 @@ In browsers that support WebMCP, every page loads /webmcp.js, which registers th
 - `list_posts`: List the blog posts written by Soumyaranjan Panda, newest first, with URL, date and excerpt. Optional: limit.
 - `get_contact_info`: Get how to reach Soumyaranjan Panda (email and public profiles), the studio he takes client work through, and where his claims can be verified.
 - `navigate_to_section`: Scroll the homepage to a section (work, github, education, projects, tools, writing), opening the homepage first if needed.
-- `open_page`: Navigate this tab to a page on this site, such as /, /projects/, /blogs/, /developers/, /contact/, a project or a post.
+- `open_page`: Navigate this tab to a page on this site, such as /, /about/, /projects/, /blogs/, /developers/, /contact/, a project or a post.
 - Contact: soumyaranjanpanda910@gmail.com
 
 ## Detail

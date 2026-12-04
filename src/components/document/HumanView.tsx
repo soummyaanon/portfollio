@@ -559,6 +559,7 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
  * so a crawler on the homepage finds them. English in both languages: these pages are.
  */
 const SITE_LINKS = [
+  { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact & verify' },
   { href: '/developers/', label: 'Developers & agents' },
   { href: '/privacy/', label: 'Privacy' },

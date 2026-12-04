@@ -110,7 +110,7 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
   out.push('')
 
   out.push('## Links')
-  for (const link of person.links) {
+  for (const link of [...person.links, ...person.elsewhere]) {
     out.push(`- [${link.label}](${link.url})`)
   }
   out.push('')
@@ -126,6 +126,7 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
   out.push(
     `- Employment and education (${historyClaims().map((entry) => entry.name).join(', ')}): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.`,
   )
+  out.push(`- [About ${person.name}](${BASE_URL}/about/)`)
   out.push(`- [Contact and verification page](${BASE_URL}/contact/)`)
   out.push('')
 

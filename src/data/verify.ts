@@ -65,6 +65,7 @@ export function profileProofs(): ProofLink[] {
         ]
       : []),
     ...person.links.filter((link) => link.label !== 'GitHub').map((link) => ({ label: link.label, url: link.url })),
+    ...person.elsewhere.map((link) => ({ label: link.label, url: link.url })),
     { label: `${studio.name} (studio he founded)`, url: studio.url },
   ]
 }

@@ -47,6 +47,12 @@ export interface Person {
   readonly focus: readonly string[]
   readonly interests: readonly string[]
   readonly links: readonly Link[]
+  /**
+   * Other public profiles under the same name: where the writing is cross-posted and where
+   * the projects are listed. Not in the dock (that stays short), but in the Person's
+   * `sameAs`, the About page and the verify list, so a search engine can join them up.
+   */
+  readonly elsewhere: readonly Link[]
   /** The address the dock's mail button opens, already public on every page. */
   readonly email: string
 }
@@ -162,6 +168,11 @@ export const person: Person = {
     { label: 'GitHub', url: 'https://github.com/soummyaanon' },
     { label: 'X', url: 'https://x.com/SoumyapX' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/soumyapanda12/' },
+  ],
+  elsewhere: [
+    { label: 'DEV', url: 'https://dev.to/soummyaanon' },
+    { label: 'Hashnode', url: 'https://hashnode.com/@Soumyaranjan' },
+    { label: 'Peerlist', url: 'https://peerlist.io/somyaranjan' },
   ],
   email: 'soumyaranjanpanda910@gmail.com',
 }
