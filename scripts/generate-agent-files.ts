@@ -19,7 +19,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { currentRole, education, formatPeriod, now, person, projectPath, projects, roles, skills, studio } from '../src/data/profile'
-import { aboutFaq, aboutLead } from '../src/data/about'
+import { aboutFaq, aboutLead, availabilityNote } from '../src/data/about'
 import { PRIVACY_UPDATED, privacySections } from '../src/data/privacy'
 import { historyClaims, packagePage, profileProofs, projectProofs } from '../src/data/verify'
 import { dictionary } from '../src/i18n/dictionaries'
@@ -302,6 +302,10 @@ function contactMarkdown() {
       `- Email: ${person.email}`,
       ...person.links.map((entry) => `- ${link(entry.label, entry.url)}`),
       `- ${link(studio.name, studio.url)}: client work`,
+      '',
+      '## Working together',
+      '',
+      availabilityNote(),
       '',
       ...proofSection(),
     ],

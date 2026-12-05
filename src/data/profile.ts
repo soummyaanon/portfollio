@@ -37,6 +37,18 @@ export interface Person {
   readonly location: string
   readonly timezone: string
   /**
+   * Who he takes work from. "Based in India" alone leaves a reader in another country
+   * guessing whether to write, so the answer is stated once here and every page, the
+   * Markdown twins and the studio's JSON-LD (`areaServed`) repeat it from this record.
+   */
+  readonly availability: {
+    readonly remote: boolean
+    /** Plain country and region names, in the order the prose lists them. */
+    readonly regions: readonly string[]
+    /** ISO 4217 codes he invoices in. */
+    readonly currencies: readonly string[]
+  }
+  /**
    * The one canonical origin, no trailing slash. Every absolute URL the site emits —
    * canonicals, Open Graph, JSON-LD, sitemap, robots, llms.txt — is built from this, so
    * moving domains is a one-line change. Other hosts (www, *.vercel.app) redirect here
@@ -150,6 +162,11 @@ export const person: Person = {
   // takes the Devanagari face and drops the byline's letter-spacing, which breaks conjuncts.
   location: 'भारत',
   timezone: 'Asia/Kolkata',
+  availability: {
+    remote: true,
+    regions: ['United States', 'Australia', 'United Kingdom', 'Canada', 'Europe'],
+    currencies: ['USD', 'AUD'],
+  },
   site: 'https://soumyapanda.dev',
   // Served from this origin, and a path rather than a URL so it is one string to change.
   //

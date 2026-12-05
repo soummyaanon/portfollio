@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { InfoPage, Prose, Row, Rows, Section } from '@/components/InfoPage'
 import { JsonLd } from '@/components/JsonLd'
+import { availabilityNote } from '@/data/about'
 import { person, studio } from '@/data/profile'
 import { historyClaims, profileProofs, projectProofs } from '@/data/verify'
 import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, WEBSITE_ID } from '@/lib/seo'
@@ -67,6 +68,12 @@ export default function ContactPage() {
           ))}
           <Row label={studio.name} detail={`${bare(studio.url)}: client work, on request. No published rates.`} href={studio.url} external />
         </Rows>
+      </Section>
+
+      <Section id="working-together" title="Working together">
+        <Prose>
+          <p>{availabilityNote()}</p>
+        </Prose>
       </Section>
 
       <Section id="verify" title="Verify">

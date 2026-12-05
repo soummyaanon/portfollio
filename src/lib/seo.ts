@@ -132,11 +132,15 @@ export function organisationSchemas(): JsonLd[] {
     name: studio.name,
     url: studio.url,
     founder: { '@id': PERSON_ID },
+    // Where the studio takes clients from. Schema.org has no such property on Person, so
+    // the claim sits on the Organization that client work actually goes through.
+    areaServed: [...person.availability.regions],
     // Client work goes through the studio and enquiries reach its founder by email. No
     // address: the site's data has none for the studio, and one is not made up here.
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'client work enquiries',
+      areaServed: [...person.availability.regions],
       email: person.email,
       url: absoluteUrl('/contact/'),
     },

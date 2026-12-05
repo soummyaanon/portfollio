@@ -24,6 +24,28 @@ export function aboutLead(): string {
   )
 }
 
+/** "the United States", but "Australia": only the names that read wrong without an article. */
+function withArticle(region: string): string {
+  return region.startsWith('United ') ? `the ${region}` : region
+}
+
+/**
+ * Who he works with and when he is awake for them. One paragraph, shared by the About FAQ,
+ * the Contact page and both Markdown twins.
+ *
+ * The overlap is arithmetic, not a promise of hours: India is UTC+5:30 all year, so its
+ * morning is the Australian afternoon, its afternoon is the British and European morning, and
+ * its evening is the morning on the US East Coast.
+ */
+export function availabilityNote(): string {
+  const { regions, currencies } = person.availability
+  return (
+    `${person.givenName} works remotely with teams in ${list(regions.map(withArticle))}. ` +
+    `He is based in India (UTC+5:30), where the morning overlaps the Australian afternoon, the afternoon overlaps the working day in the United Kingdom and Europe, and the evening overlaps the morning on the US East Coast. ` +
+    `Client work goes through ${studio.name} and can be invoiced in ${currencies.join(' or ')}.`
+  )
+}
+
 export interface FaqEntry {
   readonly question: string
   readonly answer: string
@@ -43,6 +65,10 @@ export function aboutFaq(): FaqEntry[] {
     {
       question: `What does ${person.givenName} work on?`,
       answer: `${capitalise(list(person.focus))}. ${currentRole ? `He is currently a ${currentRole.title}` : 'He is'}, runs ${studio.name} for client work, and maintains open-source projects including ${list(featured)}.`,
+    },
+    {
+      question: `Does ${person.givenName} work with teams outside India?`,
+      answer: availabilityNote(),
     },
     ...(school
       ? [
