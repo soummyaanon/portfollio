@@ -133,6 +133,14 @@ async function generateSitemap() {
       priority: 0.9,
     })
 
+    // What he can be hired to build: the page meant to answer a search for the job.
+    urls.push({
+      loc: `${BASE_URL}/hire/`,
+      lastmod: latest(lastCommitDate('src/app/hire/page.tsx', 'src/data/hire.ts'), profileChanged, projectsChanged),
+      changefreq: 'monthly',
+      priority: 0.9,
+    })
+
     // How to get in touch and where each claim can be checked; the privacy notice.
     urls.push({
       loc: `${BASE_URL}/contact/`,

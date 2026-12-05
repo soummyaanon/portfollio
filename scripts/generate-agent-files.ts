@@ -20,6 +20,7 @@ import path from 'path'
 
 import { currentRole, education, formatPeriod, now, person, projectPath, projects, roles, skills, studio } from '../src/data/profile'
 import { aboutFaq, aboutLead, availabilityNote } from '../src/data/about'
+import { HIRE_PRICING, hireFaq, hireLead, services } from '../src/data/hire'
 import { PRIVACY_UPDATED, privacySections } from '../src/data/privacy'
 import { historyClaims, packagePage, profileProofs, projectProofs } from '../src/data/verify'
 import { dictionary } from '../src/i18n/dictionaries'
@@ -312,6 +313,40 @@ function contactMarkdown() {
   )
 }
 
+function hireMarkdown() {
+  page(
+    {
+      title: `Hire ${person.name}`,
+      description: `What ${person.name}, ${person.title} and founder of ${studio.name}, can be hired to build: AI agents and agentic automation.`,
+      path: '/hire/',
+    },
+    [
+      `# Hire ${person.name}`,
+      '',
+      hireLead(),
+      '',
+      '## What you can hire him for',
+      '',
+      ...services.flatMap((service) => [`### ${service.name}`, '', service.detail, '', ...service.evidence.map((line) => `- ${line}`), '']),
+      '## Working together',
+      '',
+      availabilityNote(),
+      '',
+      HIRE_PRICING,
+      '',
+      '## Start a project',
+      '',
+      `- Email: ${person.email}`,
+      `- ${link(studio.name, studio.url)}: the studio client work goes through`,
+      ...person.links.map((entry) => `- ${link(entry.label, entry.url)}`),
+      '',
+      '## Questions',
+      '',
+      ...hireFaq().flatMap((entry) => [`### ${entry.question}`, '', entry.answer, '']),
+    ],
+  )
+}
+
 function aboutMarkdown(posts: Posts) {
   page(
     {
@@ -532,6 +567,7 @@ function webMcpData(posts: Posts) {
     '/projects/',
     '/blogs/',
     '/about/',
+    '/hire/',
     '/developers/',
     '/contact/',
     '/privacy/',
@@ -641,6 +677,7 @@ async function generateAgentFiles() {
     developersMarkdown()
     contactMarkdown()
     aboutMarkdown(posts)
+    hireMarkdown()
     privacyMarkdown()
     notFoundMarkdown()
     agentsMarkdown()

@@ -70,6 +70,7 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - Readany: [Visit site](https://readany.vercel.app/) · [Source](https://github.com/soummyaanon/Bookish)
 - Employment and education (Wybit, Cloudoplus, Chatsguru, Visvesvaraya Technological University): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.
 - [About Soumyaranjan Panda](https://soumyapanda.dev/about/)
+- [Hire Soumyaranjan Panda: AI agents and agentic automation](https://soumyapanda.dev/hire/)
 - [Contact and verification page](https://soumyapanda.dev/contact/)
 
 ## For developers and agents

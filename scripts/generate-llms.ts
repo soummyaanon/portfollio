@@ -127,6 +127,7 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
     `- Employment and education (${historyClaims().map((entry) => entry.name).join(', ')}): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.`,
   )
   out.push(`- [About ${person.name}](${BASE_URL}/about/)`)
+  out.push(`- [Hire ${person.name}: AI agents and agentic automation](${BASE_URL}/hire/)`)
   out.push(`- [Contact and verification page](${BASE_URL}/contact/)`)
   out.push('')
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 import { InfoPage, Prose, Row, Rows, Section } from '@/components/InfoPage'
 import { JsonLd } from '@/components/JsonLd'
@@ -73,6 +74,9 @@ export default function ContactPage() {
       <Section id="working-together" title="Working together">
         <Prose>
           <p>{availabilityNote()}</p>
+          <p>
+            <Link className="underline underline-offset-4" href="/hire/">What he can be hired to build</Link>.
+          </p>
         </Prose>
       </Section>
 

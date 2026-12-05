@@ -104,7 +104,7 @@ for (const pathname of sitemapUrls.filter((url) => url !== '/' && !url.startsWit
   )
 }
 assert(homepage.includes('type="text/markdown"'), 'Homepage must advertise /index.md')
-for (const href of ['/about/', '/developers/', '/contact/', '/privacy/']) {
+for (const href of ['/about/', '/hire/', '/developers/', '/contact/', '/privacy/']) {
   assert(homepage.includes(`href="${href}"`), `Homepage must link to ${href}`)
 }
 assert(homepage.includes('src="/webmcp.js"'), 'Homepage must load /webmcp.js')
@@ -124,6 +124,8 @@ for (const entry of ard.entries) {
 assert(read('contact/index.html').includes(`mailto:${person.email}`), '/contact must offer email')
 assert(read('about/index.html').includes(`<h1`) && read('about/index.html').includes(`About ${person.name}`), '/about must name the person in its heading')
 assert(read('about/index.html').includes('"FAQPage"'), '/about must carry its FAQPage structured data')
+assert(read('hire/index.html').includes(`mailto:${person.email}`), '/hire must offer email')
+assert(read('hire/index.html').includes('"Service"') && read('hire/index.html').includes('"FAQPage"'), '/hire must carry its Service and FAQPage structured data')
 const webmcp = read('webmcp.js')
 assert(/document\.modelContext\.registerTool\(\{\s*name: '/.test(webmcp), 'webmcp.js must register tools literally')
 JSON.parse(read('webmcp-data.json'))

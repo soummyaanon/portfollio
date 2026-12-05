@@ -560,6 +560,7 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
  */
 const SITE_LINKS = [
   { href: '/about/', label: 'About' },
+  { href: '/hire/', label: 'Hire' },
   { href: '/contact/', label: 'Contact & verify' },
   { href: '/developers/', label: 'Developers & agents' },
   { href: '/privacy/', label: 'Privacy' },
