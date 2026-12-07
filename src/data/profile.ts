@@ -212,7 +212,8 @@ export const roles: readonly Role[] = [
     title: 'Software Engineer',
     from: '2026-06',
     until: null,
-    summary: 'Building automation across internal processes to raise organisational efficiency.',
+    summary:
+      'AI engineering: building AI automation into internal processes and the core product, cutting what the organisation spends and scaling the product.',
   },
   {
     id: 'wybit',

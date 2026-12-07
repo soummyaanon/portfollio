@@ -21,7 +21,7 @@
 - Period: Jun 2026 — Present
 - From: 2026-06
 - Until: present
-- Summary: Building automation across internal processes to raise organisational efficiency.
+- Summary: AI engineering: building AI automation into internal processes and the core product, cutting what the organisation spends and scaling the product.
 
 ### Wybit — Software Engineer
 - Period: Jul 2025 — Jun 2026
