@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useRef } from 'react'
+import { Fragment } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -20,7 +20,7 @@ import { Disclosure, DisclosureMark } from './Disclosure'
 import { ToolMark } from './ToolMark'
 import { orgVeilClass } from './withheld'
 import { Marquee } from '@/components/ui/marquee'
-import { useMoment } from './useMoment'
+import { Reveal, RevealGroup, RevealItem } from './Reveal'
 import type { PostSummary } from './types'
 
 /**
@@ -66,7 +66,7 @@ function Masthead() {
           spacing reads loose. The only element on the site allowed to reach display size.
           The portrait rides at the far end of the name's line, where the dates sit in the
           rows below: the sky above belongs to the hole, and the face belongs with the byline. */}
-      <div className="measure-column">
+      <Reveal className="measure-column" delay={0.15}>
         <div className="flex items-center justify-between gap-[clamp(1rem,2.5vw,1.75rem)]">
           {/* The name is set in Latin in every language, in Geist Pixel Circle at its one weight (500):
               a synthesized bold would smear the dots, and negative tracking would make them touch. */}
@@ -152,7 +152,7 @@ function Masthead() {
           </a>
           <Connective>{t.lead.afterStudio}</Connective>
         </p>
-      </div>
+      </Reveal>
     </header>
   )
 }
@@ -256,15 +256,15 @@ function Work() {
 
   return (
     <section id="work" className="mt-[var(--space-section)] scroll-mt-8">
-      <SectionHead index="01" label={t.sections.work} note={pad(roles.length)} />
+      <Reveal><SectionHead index="01" label={t.sections.work} note={pad(roles.length)} /></Reveal>
 
-      <ol className="measure-column mt-[var(--space-group)] divide-y divide-border/60">
+      <RevealGroup as="ol" className="measure-column mt-[var(--space-group)] divide-y divide-border/60">
         {roles.map((role) => (
-          <li key={role.id}>
+          <RevealItem as="li" key={role.id}>
             <RoleRow role={role} />
-          </li>
+          </RevealItem>
         ))}
-      </ol>
+      </RevealGroup>
     </section>
   )
 }
@@ -278,14 +278,14 @@ function Education() {
 
   return (
     <section id="education" className="mt-[var(--space-section)] scroll-mt-8">
-      <SectionHead index="03" label={t.sections.education} />
+      <Reveal><SectionHead index="03" label={t.sections.education} /></Reveal>
 
       {/* One line per entry, in the Work section's voice: a small emblem, the institution, the
           credential in a lighter voice beside it and the years on the right; the focus sits
           quietly underneath. */}
-      <ol className="measure-column mt-[var(--space-group)] divide-y divide-border/60">
+      <RevealGroup as="ol" className="measure-column mt-[var(--space-group)] divide-y divide-border/60">
         {education.map((entry) => (
-          <li key={entry.id} className="py-4">
+          <RevealItem as="li" key={entry.id} className="py-4">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6">
               <div className="flex min-w-0 items-baseline gap-3">
                 {entry.logo && (
@@ -312,9 +312,9 @@ function Education() {
             <p className={`mt-1.5 text-caption font-light text-muted-foreground/70 ${entry.logo ? 'pl-[calc(1.375rem+0.75rem)]' : ''}`}>
               {entry.focus.join(' · ')}
             </p>
-          </li>
+          </RevealItem>
         ))}
-      </ol>
+      </RevealGroup>
     </section>
   )
 }
@@ -364,7 +364,7 @@ function ProjectCard({
   const { t } = useI18n()
 
   return (
-    <li className="bg-background">
+    <RevealItem as="li" className="bg-background">
       <a
         href={project.url}
         target="_blank"
@@ -424,45 +424,7 @@ function ProjectCard({
           </span>
         </span>
       </a>
-    </li>
-  )
-}
-
-/**
- * The one statement on the page, between the record above and the work below. taste-skill moment
- * `letters-assemble`: the letters start scattered and fly into the line as it rises through the
- * screen, whole before it reaches the middle, and come apart again on the way back up. Scrubbed
- * to the scrollbar, no pin. Phones, reduced motion and no script: the line as written.
- */
-function Statement() {
-  const {
-    locale,
-    t,
-  } = useI18n()
-  const ref = useRef<HTMLElement>(null)
-  useMoment(ref, { restore: '.statement-type' })
-
-  return (
-    <section
-      ref={ref}
-      aria-labelledby="statement"
-      data-moment="letters-assemble"
-      data-moment-opts='{"heading": ".statement-type"}'
-      className="mt-[var(--space-section)] py-[clamp(3rem,8vw,7rem)]"
-    >
-      <div className="measure-column">
-        <h2
-          id="statement"
-          lang={locale === 'en' ? undefined : 'en'}
-          className="statement-type max-w-[13ch] text-balance font-display text-[clamp(2.75rem,9vw,7rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground"
-        >
-          {t.statement}
-        </h2>
-        <p className="mt-[var(--space-group)] max-w-[var(--measure-prose)] text-pretty font-pixel text-lead leading-[1.6] text-foreground/70">
-          {t.statementLead(studio.name)}
-        </p>
-      </div>
-    </section>
+    </RevealItem>
   )
 }
 
@@ -479,29 +441,17 @@ function Projects() {
   } = useI18n()
   // Picked in the CMS with the "featured" switch, in the order of the project list.
   const featured = projects.filter((project) => project.featured)
-  const ref = useRef<HTMLElement>(null)
-  useMoment(ref)
 
   return (
-    // taste-skill moment `line-carries-colour`: the section sits on the card ground, and as it
-    // rises a hairline climbs through an inset panel of the page ground, taking that ground
-    // with it. Each block appears whole once the line has passed it. Phones and reduced
-    // motion get the section on its ground, no panel, no line.
-    <section
-      ref={ref}
-      id="projects"
-      data-moment="line-carries-colour"
-      data-moment-opts='{"from": "base"}'
-      className="moment-ground mt-[var(--space-section)] scroll-mt-8 bg-card py-[clamp(2.5rem,5vw,4.5rem)]"
-    >
-      <SectionHead index="04" label={t.sections.selectedWork} note={pad(featured.length)} />
+    <section id="projects" className="mt-[var(--space-section)] scroll-mt-8">
+      <Reveal><SectionHead index="04" label={t.sections.selectedWork} note={pad(featured.length)} /></Reveal>
 
       <div className="measure-column mt-[var(--space-group)] border border-border bg-border">
-        <ol className="grid gap-px sm:grid-cols-2">
+        <RevealGroup as="ol" className="grid gap-px sm:grid-cols-2" gap={0.12}>
           {featured.map((project, index) => (
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
-        </ol>
+        </RevealGroup>
         <Link
           href={localizePath('/projects/', locale)}
           className="group mt-px flex items-center justify-between gap-4 bg-background px-[clamp(0.875rem,2vw,1.25rem)] py-4 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal"
@@ -544,11 +494,11 @@ function Skills() {
 
   return (
     <section id="tools" className="mt-[var(--space-section)] scroll-mt-8">
-      <SectionHead index="05" label={t.sections.tools} />
+      <Reveal><SectionHead index="05" label={t.sections.tools} /></Reveal>
 
       {/* The fade is a mask, not two gradient overlays: it works over any background, so it
           survives a theme flip without a second pair of elements tinted the other way. */}
-      <div className="measure-column mt-[var(--space-group)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
+      <Reveal className="measure-column mt-[var(--space-group)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
         {rails.map((groups, index) => (
           <Marquee
             key={groups[0]?.id ?? index}
@@ -565,7 +515,7 @@ function Skills() {
             )}
           </Marquee>
         ))}
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -576,10 +526,10 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
 
   return (
     <section id="writing" className="mt-[var(--space-section)] scroll-mt-8">
-      <SectionHead index="06" label={t.sections.writing} note={pad(posts.length)} />
-      <ol className="measure-column mt-[var(--space-group)]">
+      <Reveal><SectionHead index="06" label={t.sections.writing} note={pad(posts.length)} /></Reveal>
+      <RevealGroup as="ol" className="measure-column mt-[var(--space-group)]">
         {posts.map((post) => (
-          <li key={post.slug} className="border-b border-border">
+          <RevealItem as="li" key={post.slug} className="border-b border-border">
             <Link
               href={`/blogs/${post.slug}/`}
               className="group grid gap-x-6 gap-y-1 py-[var(--space-group)] sm:grid-cols-[minmax(0,1fr)_auto]"
@@ -597,9 +547,9 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
                 {post.date}
               </span>
             </Link>
-          </li>
+          </RevealItem>
         ))}
-      </ol>
+      </RevealGroup>
     </section>
   )
 }
@@ -649,13 +599,14 @@ export function HumanView({
       <BenchRails />
       <Masthead />
       <Work />
-      {contributions && <div className="mt-[var(--space-section)]">{contributions}</div>}
+      {contributions && <Reveal className="mt-[var(--space-section)]">{contributions}</Reveal>}
       <Education />
-      <Statement />
       <Projects />
       <Skills />
       <Writing posts={posts} />
-      <Workbench slides={workbench} />
+      <Reveal>
+        <Workbench slides={workbench} />
+      </Reveal>
       <SiteLinks />
     </div>
   )

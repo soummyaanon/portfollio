@@ -1358,15 +1358,3 @@ body {
     width: auto;
   }
 }
-
-/* taste-skill moments (public/moments). The kit's CSS reads its own token names; these map
-   them onto the site's, scoped to the moment hosts so nothing else on the page changes.
-   `line-carries-colour`: the cover is the page ground the section rose out of, the climbing line
-   is the glow, and the inset panel keeps the site's square corners. */
-.moment-ground {
-  --p-bg: var(--background);
-  --r-lg: 0px;
-}
-.moment-ground > .mo-lc__stage {
-  --accent: var(--glow);
-}
