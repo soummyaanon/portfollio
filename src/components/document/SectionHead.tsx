@@ -25,6 +25,9 @@ export function SectionHead({
 }) {
   return (
     <div data-index={index} className="bench-line measure-column flex items-center gap-[clamp(0.875rem,2.5vw,2rem)]">
+      {/* A hatched band lying on the section line, rail to rail: the gap above a section drawn
+          as a cell of the grid. Only the home page turns it on (see `.hatch-band`). */}
+      <span aria-hidden className="hatch hatch-band" />
       <span aria-hidden className="rule-fade-r h-px flex-1" />
 
       <h2 className="field-label flex items-baseline gap-2.5 whitespace-nowrap tracking-[0.26em] text-muted-foreground">

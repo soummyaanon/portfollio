@@ -13,9 +13,11 @@ import { Connective, Fact } from './Fact'
 import { BenchRails } from './BenchRails'
 import { HumanSpan } from './HumanSpan'
 import { PortraitViewer } from './PortraitViewer'
-import { Workbench, type WorkbenchSlide } from './Workbench'
+import type { WorkbenchSlide } from './Workbench'
+import { NeuralDecor } from '@/components/figures/neural/NeuralDecor'
 import { SectionHead } from './SectionHead'
 import { SignalPlate } from './SignalPlate'
+import { WritingStack } from './WritingStack'
 import { Disclosure, DisclosureMark } from './Disclosure'
 import { ToolMark } from './ToolMark'
 import { orgVeilClass } from './withheld'
@@ -66,7 +68,10 @@ function Masthead() {
           The portrait rides at the far end of the name's line, where the dates sit in the
           rows below: the sky above belongs to the hole, and the face belongs with the byline. */}
       <div className="measure-column">
-        <div className="flex items-center justify-between gap-[clamp(1rem,2.5vw,1.75rem)]">
+        {/* One hairline box holds the name and the face, so the two share a centre line and an
+            edge instead of sitting at opposite ends of an open row. The box reaches outward by
+            its own padding (see `.name-box`), so the name stays on the column's left edge. */}
+        <div className="name-box flex items-center justify-between gap-[clamp(1rem,2.5vw,1.75rem)] border border-border">
           {/* The name is set in Latin in every language, in Geist Pixel Circle at its one weight (500):
               a synthesized bold would smear the dots, and negative tracking would make them touch. */}
           <h1 lang="en" className="font-pixel-circle text-display font-medium leading-[0.95] tracking-normal text-foreground">
@@ -78,6 +83,9 @@ function Masthead() {
               <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
             </span>
           </h1>
+          {/* The empty stretch between the name and the face, drawn as a hatched cell of its
+              own (the rails' hatch), so the box reads as three deliberate cells. */}
+          <span aria-hidden className="hatch name-hatch" />
           <div className="elevate size-[clamp(3.25rem,5.5vw,4.5rem)] shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-border">
             <PortraitViewer
               avatar={person.avatar}
@@ -385,7 +393,9 @@ function ProjectCard({
           />
         </span>
 
-        <span className="relative block aspect-[16/10] overflow-hidden border-b border-border">
+        {/* Clipped, not `overflow: hidden`: a hidden box is a scroll container, and the screenshot's
+            parallax would then measure itself against this window instead of the page. */}
+        <span className="relative block aspect-[16/10] overflow-clip border-b border-border">
           {project.image ? (
             <Image
               src={project.image}
@@ -526,29 +536,10 @@ function Writing({ posts }: { readonly posts: readonly PostSummary[] }) {
   return (
     <section id="writing" className="mt-[var(--space-section)] scroll-mt-8">
       <SectionHead index="06" label={t.sections.writing} note={pad(posts.length)} />
-      <ol className="measure-column mt-[var(--space-group)]">
-        {posts.map((post) => (
-          <li key={post.slug} className="border-b border-border">
-            <Link
-              href={`/blogs/${post.slug}/`}
-              className="group grid gap-x-6 gap-y-1 py-[var(--space-group)] sm:grid-cols-[minmax(0,1fr)_auto]"
-            >
-              {/* Title and date only. The excerpts live on /blogs, where the list is the
-                  whole point of the page rather than one section of it. */}
-              {/* The pieces are written in English whatever the page around them is in. */}
-              <span
-                lang={locale === 'en' ? undefined : 'en'}
-                className="min-w-0 font-display text-title leading-[1.15] text-foreground decoration-glow/70 decoration-1 underline-offset-[6px] group-hover:underline"
-              >
-                {post.title}
-              </span>
-              <span className="field-label text-muted-foreground sm:text-right">
-                {post.date}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      {/* Title, date and a two-line excerpt. The full excerpts and tags live on /blogs, where
+          the list is the whole point of the page rather than one section of it. The pieces are
+          written in English whatever the page around them is in. */}
+      <WritingStack posts={posts} dateLocale={t.writingPage.dateLocale} postLang={locale === 'en' ? undefined : 'en'} />
     </section>
   )
 }
@@ -570,7 +561,7 @@ function SiteLinks() {
   const { locale } = useI18n()
 
   return (
-    <nav aria-label="Site" lang={locale === 'en' ? undefined : 'en'} className="measure-column mt-[var(--space-section)]">
+    <nav aria-label="Site" lang={locale === 'en' ? undefined : 'en'} className="relative z-10 measure-column mt-[var(--space-section)]">
       <ul className="field-label flex flex-wrap justify-center gap-x-6 gap-y-2 text-muted-foreground">
         {SITE_LINKS.map((link) => (
           <li key={link.href}>
@@ -587,15 +578,17 @@ function SiteLinks() {
 export function HumanView({
   posts,
   contributions,
-  workbench = [],
 }: {
   readonly posts: readonly PostSummary[]
   readonly contributions?: React.ReactNode
+  /** Accepted but not drawn: the figure carousel gave way to the network as a decoration. */
   readonly workbench?: readonly WorkbenchSlide[]
 }) {
   return (
-    <div className="bench measure-page pb-[var(--space-foot)]">
+    <div data-hatch className="bench measure-page pb-[var(--space-foot)]">
       <BenchRails />
+      {/* Two column guides either side of the reading column, behind everything. Scenery. */}
+      <div aria-hidden className="bench-guides" />
       <Masthead />
       <Work />
       {contributions && <div className="mt-[var(--space-section)]">{contributions}</div>}
@@ -603,7 +596,8 @@ export function HumanView({
       <Projects />
       <Skills />
       <Writing posts={posts} />
-      <Workbench slides={workbench} />
+      {/* Scenery behind the closing links, not a section of the page. */}
+      <NeuralDecor />
       <SiteLinks />
     </div>
   )

@@ -1358,3 +1358,383 @@ body {
     width: auto;
   }
 }
+
+/* ── Progressive blur at the screen's edges ────────────────────────────────────────────────
+   Content does not cut off at the top and bottom of the screen: it goes out of focus on the
+   way out, a little at first and fully at the very edge. One backdrop blur cannot ramp, so
+   each band is four layers of rising strength, each masked to its own slice of the band, with
+   the slices overlapping so no step shows. The bands take no pointer and sit under the dock
+   and the mode switch. (Only the standard property is written: paired with its -webkit- twin,
+   the build keeps the prefixed one alone, which Chrome does not read.) */
+.edge-blur {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 30;
+  height: clamp(3.5rem, 9vh, 5.5rem);
+  pointer-events: none;
+}
+
+.edge-blur[data-edge="top"] { top: 0; --edge: to top; }
+.edge-blur[data-edge="bottom"] { bottom: 0; height: clamp(5rem, 13vh, 7.5rem); --edge: to bottom; }
+
+.edge-blur > i {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(var(--edge), transparent var(--from), black var(--to));
+}
+
+.edge-blur > i:nth-child(1) { backdrop-filter: blur(0.5px); --from: 0%; --to: 30%; }
+.edge-blur > i:nth-child(2) { backdrop-filter: blur(1px); --from: 20%; --to: 55%; }
+.edge-blur > i:nth-child(3) { backdrop-filter: blur(2px); --from: 45%; --to: 80%; }
+.edge-blur > i:nth-child(4) { backdrop-filter: blur(4px); --from: 70%; --to: 100%; }
+
+@media (forced-colors: active) {
+  .edge-blur { display: none; }
+}
+
+/* ── A slight parallax ─────────────────────────────────────────────────────────────────────
+   Two quiet moves, both tied directly to the scroll position with CSS scroll timelines, so
+   there is no listener and no script: a project screenshot travels inside its
+   window as the card passes, and the hatch in the two side rails slides against the page, one
+   rail up and one down. Browsers without scroll timelines, and readers who asked for less
+   motion, see the page exactly as it was. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .project-shot {
+      scale: 1.16;
+      animation: parallax-window linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .bench-rail {
+      overflow: clip;
+      isolation: isolate;
+      background-image: none;
+    }
+
+    /* The hatch moves to a layer of its own, taller than the rail, so it can slide. */
+    .bench-rail::after {
+      content: "";
+      position: absolute;
+      inset: -60vh 0;
+      z-index: -1;
+      background-image: repeating-linear-gradient(-45deg, var(--rail-hatch) 0 1px, transparent 1px 7px);
+      animation: parallax-rail linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .bench-rail[data-side="left"]::after { --parallax-rail: -55vh; }
+    .bench-rail[data-side="right"]::after { --parallax-rail: 55vh; }
+  }
+}
+
+@keyframes parallax-window {
+  from { translate: 0 -7%; }
+  to { translate: 0 7%; }
+}
+
+@keyframes parallax-rail {
+  to { translate: 0 var(--parallax-rail, 0); }
+}
+
+/* ── Writing: a pile of index cards ────────────────────────────────────────────────────────
+   Each card tucks its foot behind the next one, so only its top strip shows: the date and the
+   title. The open card is drawn a little out of the pile and its excerpt unfolds, by the same
+   0fr → 1fr row the Work rows use. One card is always open, so the pile keeps its height. */
+.writing-stack {
+  --tuck: 0.625rem;
+  --date: 6.75rem;
+}
+
+.writing-card {
+  position: relative;
+  margin-top: calc(var(--tuck) * -1);
+  border: 1px solid var(--border);
+  border-bottom-width: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--background);
+  /* A lit top edge, and the shade this card throws on the one behind it. */
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 -0.75rem 1.25rem -0.875rem oklch(0 0 0 / 0.9);
+  transition:
+    translate 480ms var(--ease-out-quint),
+    background-color 240ms var(--ease-out-quint),
+    border-color 240ms var(--ease-out-quint);
+}
+
+.writing-card:first-child { margin-top: 0; }
+
+.writing-card:last-child {
+  border-bottom-width: 1px;
+  border-radius: var(--radius);
+}
+
+.writing-card[data-open] {
+  translate: 0 -0.25rem;
+  background: var(--card);
+  border-color: color-mix(in oklch, var(--foreground) 20%, var(--border));
+}
+
+.writing-link {
+  display: block;
+  /* No double-tap zoom wait, and no grey flash: the card opening is the tap's feedback. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0.875rem 1.125rem calc(0.875rem + var(--tuck));
+  border-radius: inherit;
+  outline: none;
+}
+
+.writing-card:last-child .writing-link { padding-bottom: 0.875rem; }
+
+.writing-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.writing-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+}
+
+.writing-date {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  transition: color 240ms var(--ease-out-quint);
+}
+
+.writing-title {
+  min-width: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: color-mix(in oklch, var(--foreground) 78%, transparent);
+  transition: color 240ms var(--ease-out-quint);
+}
+
+.writing-arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--muted-foreground);
+  opacity: 0.5;
+  transition:
+    translate 320ms var(--ease-out-quint),
+    opacity 240ms var(--ease-out-quint),
+    color 240ms var(--ease-out-quint);
+}
+
+.writing-card[data-open] .writing-date,
+.writing-card[data-open] .writing-arrow { color: var(--glow); }
+.writing-card[data-open] .writing-title { color: var(--foreground); }
+.writing-card[data-open] .writing-arrow { opacity: 1; translate: 0.125rem -0.125rem; }
+
+.writing-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 480ms var(--ease-out-quint);
+}
+
+.writing-card[data-open] .writing-body { grid-template-rows: 1fr; }
+
+.writing-clip {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Two lines, and room for two even when the excerpt is one, so every card opens to the same
+   height and the pile never changes size. */
+.writing-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 64ch;
+  min-height: 3.1em;
+  margin-top: 0.5rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out-quint);
+}
+
+.writing-card[data-open] .writing-excerpt {
+  opacity: 1;
+  transition-delay: 120ms;
+}
+
+@media (min-width: 40rem) {
+  .writing-strip { grid-template-columns: var(--date) minmax(0, 1fr) auto; }
+  .writing-date { grid-column: auto; }
+  .writing-excerpt { margin-left: calc(var(--date) + 1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing-card,
+  .writing-card *,
+  .writing-body { transition: none; }
+  .writing-card[data-open] { translate: none; }
+}
+
+@media (forced-colors: active) {
+  .writing-card[data-open] { border-color: Highlight; }
+  .writing-link:focus-visible { outline-color: CanvasText; }
+}
+
+/* ── Column guides ─────────────────────────────────────────────────────────────────────────
+   Two hairlines run the height of the page just outside the reading column, the way a grid's
+   column guides do, and every section line gets a + where it crosses them, as it already has
+   at the rails. They sit behind the content and only appear when there is margin to hold
+   them; on a narrow screen the rails are the only verticals. */
+.bench {
+  --guide-gap: clamp(1rem, 2.2cqw, 1.75rem);
+  --guide-x: calc(min(var(--measure-column), 100cqw) / 2 + var(--guide-gap));
+}
+
+.bench-guides { display: none; }
+
+@container (min-width: 54rem) {
+  .bench-guides {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% - var(--guide-x));
+    width: calc(2 * var(--guide-x));
+    z-index: -1;
+    border-inline: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+    pointer-events: none;
+  }
+
+  .bench .bench-line::before {
+    background:
+      linear-gradient(var(--rail-mark), var(--rail-mark)) var(--rail) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--rail-mark), var(--rail-mark)) calc(100% - var(--rail)) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--rail-mark), var(--rail-mark)) calc(50% - var(--guide-x)) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--rail-mark), var(--rail-mark)) calc(50% + var(--guide-x)) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat;
+  }
+}
+
+@media (forced-colors: active) {
+  .bench-guides { display: none; }
+}
+
+/* The box around the name and the portrait. It is wider than the column by its own padding on
+   each side, so what is inside it still starts on the column's edge, and on a wide page its
+   sides land exactly on the column guides. Where the margin is narrow it reaches only as far
+   as the rails allow. */
+.name-box {
+  --reach: min(var(--guide-gap), var(--gutter) - var(--rail) - 0.375rem);
+  --pad-block: clamp(1rem, 2.5vw, 1.5rem);
+  margin-inline: calc(var(--reach) * -1);
+  padding: var(--pad-block) var(--reach);
+}
+
+/* The hatched cell: it takes whatever width the name leaves, runs the full height of the box
+   between two hairlines, and carries the same 45° hatch as the side rails. On a narrow screen
+   there is no spare width worth a cell, so it is not drawn. */
+.name-hatch { display: none; }
+
+@media (min-width: 48rem) {
+  .name-hatch {
+    display: block;
+    flex: 1;
+    align-self: stretch;
+    min-width: 3rem;
+    margin-block: calc(var(--pad-block) * -1);
+    border-inline: 1px solid var(--border);
+  }
+}
+
+/* The section number in the right rail is as wide as the rail leaves it, and on a mid-width
+   screen that is narrower than two digits: the number then stuck out past the page and gave it
+   a few pixels of sideways scroll. The label is anchored by its right edge, so letting it grow
+   to fit its text sends the extra width inward instead. */
+.bench .bench-line[data-index]::after {
+  min-width: max-content;
+}
+
+/* ── Hatched cells ─────────────────────────────────────────────────────────────────────────
+   Empty cells of the page's grid are filled with the rails' 45° hatch: the stretch between the
+   name and the portrait, and a band lying on every section line from rail to rail, so each gap
+   between two sections is closed by a strip.
+
+   Under the pointer every line carries its own light: a short bright head with a fading tail
+   runs the length of the line, and every line keeps its own pace and its own start, so the cell
+   reads as a field of small sparks travelling along the hatch and not as one bar crossing it.
+   The lines themselves never move.
+
+   Both layers are one 120px SVG tile, repeated: the resting lines, and a second tile in which
+   each line is a dash driven along its own length by `stroke-dashoffset`. A line leaves the
+   tile at its top edge and comes back in at the bottom, and the two halves share one clock,
+   so a spark crosses from tile to tile without a jump. The moving tile is only attached while
+   the pointer is on the cell, so nothing animates otherwise, and a reader who asked for less
+   motion gets the lines brightening in place instead. */
+.hatch {
+  position: relative;
+  overflow: clip;
+}
+
+.hatch::before,
+.hatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 120px 120px;
+}
+
+.hatch::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 10L10 0M0 20L20 0M0 30L30 0M0 40L40 0M0 50L50 0M0 60L60 0M0 70L70 0M0 80L80 0M0 90L90 0M0 100L100 0M0 110L110 0M0 120L120 0M10 120L120 10M20 120L120 20M30 120L120 30M40 120L120 40M50 120L120 50M60 120L120 60M70 120L120 70M80 120L120 80M90 120L120 90M100 120L120 100M110 120L120 110' stroke='%23fff' stroke-opacity='.1' fill='none'/%3E%3C/svg%3E");
+  opacity: 0.7;
+  transition: opacity 320ms var(--ease-out-quint);
+}
+
+/* On the way out the sparks fade first and the tile is let go after, where the browser can
+   delay a discrete property; elsewhere it simply stops. */
+.hatch::after {
+  opacity: 0;
+  transition:
+    opacity 320ms var(--ease-out-quint),
+    background-image 0s linear 320ms;
+  transition-behavior: allow-discrete;
+}
+
+@media (hover: hover) {
+  .hatch:hover::before { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hatch:hover::after {
+      opacity: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cstyle%3Eline{stroke:%23fff;fill:none;stroke-linecap:round;animation:var(--t) linear var(--d) infinite}.t{stroke-opacity:.32;stroke-dasharray:20 149.706;stroke-dashoffset:calc(var(--a) + 20px);animation-name:t}.h{stroke-width:1.4;stroke-dasharray:6 163.706;stroke-dashoffset:calc(var(--a) + 6px);animation-name:h}@keyframes t{to{stroke-dashoffset:calc(var(--a) + -149.706px)}}@keyframes h{to{stroke-dashoffset:calc(var(--a) + -163.706px)}}%3C/style%3E%3Cg style='--a:0.00px;--d:-0.77s;--t:5.16s'%3E%3Cline class='t' x1='0' y1='120' x2='120' y2='0'/%3E%3Cline class='h' x1='0' y1='120' x2='120' y2='0'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-0.46s;--t:6.26s'%3E%3Cline class='t' x1='0' y1='10' x2='10' y2='0'/%3E%3Cline class='h' x1='0' y1='10' x2='10' y2='0'/%3E%3C/g%3E%3Cg style='--a:14.14px;--d:-0.46s;--t:6.26s'%3E%3Cline class='t' x1='10' y1='120' x2='120' y2='10'/%3E%3Cline class='h' x1='10' y1='120' x2='120' y2='10'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-2.16s;--t:5.88s'%3E%3Cline class='t' x1='0' y1='20' x2='20' y2='0'/%3E%3Cline class='h' x1='0' y1='20' x2='20' y2='0'/%3E%3C/g%3E%3Cg style='--a:28.28px;--d:-2.16s;--t:5.88s'%3E%3Cline class='t' x1='20' y1='120' x2='120' y2='20'/%3E%3Cline class='h' x1='20' y1='120' x2='120' y2='20'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-2.16s;--t:4.27s'%3E%3Cline class='t' x1='0' y1='30' x2='30' y2='0'/%3E%3Cline class='h' x1='0' y1='30' x2='30' y2='0'/%3E%3C/g%3E%3Cg style='--a:42.43px;--d:-2.16s;--t:4.27s'%3E%3Cline class='t' x1='30' y1='120' x2='120' y2='30'/%3E%3Cline class='h' x1='30' y1='120' x2='120' y2='30'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-1.82s;--t:4.2s'%3E%3Cline class='t' x1='0' y1='40' x2='40' y2='0'/%3E%3Cline class='h' x1='0' y1='40' x2='40' y2='0'/%3E%3C/g%3E%3Cg style='--a:56.57px;--d:-1.82s;--t:4.2s'%3E%3Cline class='t' x1='40' y1='120' x2='120' y2='40'/%3E%3Cline class='h' x1='40' y1='120' x2='120' y2='40'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-0.38s;--t:4.32s'%3E%3Cline class='t' x1='0' y1='50' x2='50' y2='0'/%3E%3Cline class='h' x1='0' y1='50' x2='50' y2='0'/%3E%3C/g%3E%3Cg style='--a:70.71px;--d:-0.38s;--t:4.32s'%3E%3Cline class='t' x1='50' y1='120' x2='120' y2='50'/%3E%3Cline class='h' x1='50' y1='120' x2='120' y2='50'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-4.54s;--t:5.5s'%3E%3Cline class='t' x1='0' y1='60' x2='60' y2='0'/%3E%3Cline class='h' x1='0' y1='60' x2='60' y2='0'/%3E%3C/g%3E%3Cg style='--a:84.85px;--d:-4.54s;--t:5.5s'%3E%3Cline class='t' x1='60' y1='120' x2='120' y2='60'/%3E%3Cline class='h' x1='60' y1='120' x2='120' y2='60'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-1.01s;--t:4.49s'%3E%3Cline class='t' x1='0' y1='70' x2='70' y2='0'/%3E%3Cline class='h' x1='0' y1='70' x2='70' y2='0'/%3E%3C/g%3E%3Cg style='--a:98.99px;--d:-1.01s;--t:4.49s'%3E%3Cline class='t' x1='70' y1='120' x2='120' y2='70'/%3E%3Cline class='h' x1='70' y1='120' x2='120' y2='70'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-5.88s;--t:6.19s'%3E%3Cline class='t' x1='0' y1='80' x2='80' y2='0'/%3E%3Cline class='h' x1='0' y1='80' x2='80' y2='0'/%3E%3C/g%3E%3Cg style='--a:113.14px;--d:-5.88s;--t:6.19s'%3E%3Cline class='t' x1='80' y1='120' x2='120' y2='80'/%3E%3Cline class='h' x1='80' y1='120' x2='120' y2='80'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-2.4s;--t:6.02s'%3E%3Cline class='t' x1='0' y1='90' x2='90' y2='0'/%3E%3Cline class='h' x1='0' y1='90' x2='90' y2='0'/%3E%3C/g%3E%3Cg style='--a:127.28px;--d:-2.4s;--t:6.02s'%3E%3Cline class='t' x1='90' y1='120' x2='120' y2='90'/%3E%3Cline class='h' x1='90' y1='120' x2='120' y2='90'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-0.34s;--t:7.37s'%3E%3Cline class='t' x1='0' y1='100' x2='100' y2='0'/%3E%3Cline class='h' x1='0' y1='100' x2='100' y2='0'/%3E%3C/g%3E%3Cg style='--a:141.42px;--d:-0.34s;--t:7.37s'%3E%3Cline class='t' x1='100' y1='120' x2='120' y2='100'/%3E%3Cline class='h' x1='100' y1='120' x2='120' y2='100'/%3E%3C/g%3E%3Cg style='--a:0.00px;--d:-2.02s;--t:6.96s'%3E%3Cline class='t' x1='0' y1='110' x2='110' y2='0'/%3E%3Cline class='h' x1='0' y1='110' x2='110' y2='0'/%3E%3C/g%3E%3Cg style='--a:155.56px;--d:-2.02s;--t:6.96s'%3E%3Cline class='t' x1='110' y1='120' x2='120' y2='110'/%3E%3Cline class='h' x1='110' y1='120' x2='120' y2='110'/%3E%3C/g%3E%3C/svg%3E");
+      transition: opacity 320ms var(--ease-out-quint);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hatch:hover::before { filter: brightness(2.2); }
+  }
+}
+
+.hatch-band { display: none; }
+
+.bench[data-hatch] .hatch-band {
+  display: block;
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 50cqw - var(--gutter) + var(--rail));
+  width: calc(100cqw + 2 * var(--gutter) - 2 * var(--rail));
+  height: clamp(1rem, 2.4vw, 1.75rem);
+  border-top: 1px solid var(--border);
+}
+
+@media (forced-colors: active) {
+  .hatch::before,
+  .hatch::after { display: none; }
+}

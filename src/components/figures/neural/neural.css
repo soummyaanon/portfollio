@@ -181,3 +181,51 @@
   .nn-copy { animation: none; }
   .nn-mark { transition: none; }
 }
+
+/* ── The network as a decoration ───────────────────────────────────────────────────────────
+   At the foot of the home page, behind the closing links: dimmed, fading out at both ends, and
+   taking no pointer, so it reads as something further back than the page. */
+.nn-decor {
+  position: relative;
+  z-index: 0;
+  /* The host is sized from this box's own width and height, swapped, then turned. */
+  container-type: size;
+  height: clamp(11rem, 30vw, 19rem);
+  margin-top: var(--space-section);
+  margin-bottom: calc(-1 * clamp(3rem, 8vw, 6rem));
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.6;
+  /* Fades out at both ends and softens top and bottom, so it has no edge anywhere. */
+  mask-image:
+    linear-gradient(to right, transparent, black 16%, black 84%, transparent),
+    linear-gradient(to bottom, transparent, black 18%, black 70%, transparent);
+  mask-composite: intersect;
+}
+/* The scene stands the network upright. Turning its canvas a quarter lays it down, inputs on
+   the left and outputs on the right, so it rolls about its own length like a slow drill. */
+.nn-decor-host {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+.nn-decor .nn-canvas { cursor: default; }
+
+/* It slides a little along its length as the page scrolls past it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nn-decor-host {
+      animation: nn-decor-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes nn-decor-drift {
+  from { translate: -42% -50%; }
+  to { translate: -58% -50%; }
+}
