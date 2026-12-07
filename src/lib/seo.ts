@@ -330,7 +330,10 @@ export function websiteSchema(description: string): JsonLd {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     url: absoluteUrl('/'),
-    name: `${person.name} — ${person.title}`,
+    // The site name a search result prints above the title. Google asks for the short, plain
+    // name here and reads `alternateName` for the other ways it is written.
+    name: person.name,
+    alternateName: [...person.alternateNames, new URL(SITE_URL).host],
     description,
     inLanguage: 'en',
     keywords: siteKeywords().join(', '),
