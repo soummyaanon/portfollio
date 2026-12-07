@@ -72,6 +72,10 @@ const en = {
   },
   inDevelopment: 'In development',
   founderOf: (studio: string) => `Founder, ${studio}`,
+  /** The scroll statement before the projects. Set in English in every language: its letters
+   *  are split one by one, which would break Devanagari conjuncts apart. */
+  statement: 'Software that runs itself',
+  statementLead: (studio: string) => `Healthcare AI and agentic automation, built and shipped through ${studio}.`,
   portrait: {
     open: (name: string) => `View ${name}’s photo`,
     close: 'Close photo',
@@ -161,6 +165,8 @@ const hi: Dictionary = {
   },
   inDevelopment: 'डेवलपमेंट में',
   founderOf: (studio) => `${studio} के संस्थापक`,
+  statement: 'Software that runs itself',
+  statementLead: (studio) => `हेल्थकेयर AI और एजेंटिक ऑटोमेशन, ${studio} के ज़रिए बनाया और शिप किया गया।`,
   portrait: {
     open: (name) => `${name} की फ़ोटो देखें`,
     close: 'फ़ोटो बंद करें',

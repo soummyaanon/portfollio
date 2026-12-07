@@ -78,3 +78,6 @@ public/.well-known/ard.json
 public/webmcp-data.json
 # Built by scripts/generate-feed.ts
 public/feed.xml
+
+# taste-skill working files (deal history, screenshots, Chrome profile)
+.taste-skill/

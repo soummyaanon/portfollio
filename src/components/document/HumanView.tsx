@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment } from 'react'
+import { Fragment, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -20,6 +20,7 @@ import { Disclosure, DisclosureMark } from './Disclosure'
 import { ToolMark } from './ToolMark'
 import { orgVeilClass } from './withheld'
 import { Marquee } from '@/components/ui/marquee'
+import { useMoment } from './useMoment'
 import type { PostSummary } from './types'
 
 /**
@@ -428,6 +429,44 @@ function ProjectCard({
 }
 
 /**
+ * The one statement on the page, between the record above and the work below. taste-skill moment
+ * `letters-assemble`: the letters start scattered and fly into the line as it rises through the
+ * screen, whole before it reaches the middle, and come apart again on the way back up. Scrubbed
+ * to the scrollbar, no pin. Phones, reduced motion and no script: the line as written.
+ */
+function Statement() {
+  const {
+    locale,
+    t,
+  } = useI18n()
+  const ref = useRef<HTMLElement>(null)
+  useMoment(ref, { restore: '.statement-type' })
+
+  return (
+    <section
+      ref={ref}
+      aria-labelledby="statement"
+      data-moment="letters-assemble"
+      data-moment-opts='{"heading": ".statement-type"}'
+      className="mt-[var(--space-section)] py-[clamp(3rem,8vw,7rem)]"
+    >
+      <div className="measure-column">
+        <h2
+          id="statement"
+          lang={locale === 'en' ? undefined : 'en'}
+          className="statement-type max-w-[13ch] text-balance font-display text-[clamp(2.75rem,9vw,7rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground"
+        >
+          {t.statement}
+        </h2>
+        <p className="mt-[var(--space-group)] max-w-[var(--measure-prose)] text-pretty font-pixel text-lead leading-[1.6] text-foreground/70">
+          {t.statementLead(studio.name)}
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/**
  * A boxed two-by-two grid: the cells share one hairline, the way the rails and section lines do,
  * and every card is the same size so four projects stay compact. Only the featured projects are
  * here; the last cell of the box is the way through to every project.
@@ -440,9 +479,21 @@ function Projects() {
   } = useI18n()
   // Picked in the CMS with the "featured" switch, in the order of the project list.
   const featured = projects.filter((project) => project.featured)
+  const ref = useRef<HTMLElement>(null)
+  useMoment(ref)
 
   return (
-    <section id="projects" className="mt-[var(--space-section)] scroll-mt-8">
+    // taste-skill moment `line-carries-colour`: the section sits on the card ground, and as it
+    // rises a hairline climbs through an inset panel of the page ground, taking that ground
+    // with it. Each block appears whole once the line has passed it. Phones and reduced
+    // motion get the section on its ground, no panel, no line.
+    <section
+      ref={ref}
+      id="projects"
+      data-moment="line-carries-colour"
+      data-moment-opts='{"from": "base"}'
+      className="moment-ground mt-[var(--space-section)] scroll-mt-8 bg-card py-[clamp(2.5rem,5vw,4.5rem)]"
+    >
       <SectionHead index="04" label={t.sections.selectedWork} note={pad(featured.length)} />
 
       <div className="measure-column mt-[var(--space-group)] border border-border bg-border">
@@ -600,6 +651,7 @@ export function HumanView({
       <Work />
       {contributions && <div className="mt-[var(--space-section)]">{contributions}</div>}
       <Education />
+      <Statement />
       <Projects />
       <Skills />
       <Writing posts={posts} />
