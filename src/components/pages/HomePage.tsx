@@ -11,6 +11,7 @@ import {
   OPEN_GRAPH_DEFAULTS,
   openGraphLocale,
   organisationSchemas,
+  personReferenceSchema,
   personSchema,
   profilePageSchema,
   projectSchema,
@@ -97,8 +98,9 @@ export async function HomePage({ locale }: { readonly locale: Locale }) {
     ...posts.map((post) => post.date),
   ].sort().at(-1) ?? new Date().toISOString().slice(0, 10)
 
-  // The Person, the site and everything they link to are defined once, on the English
-  // homepage. A translation adds only its own page node, which points back at them.
+  // The Person, the site and everything they link to are defined in full once, on the
+  // English homepage. A translation adds its own page node and a short Person node with the
+  // same `@id`, because Google wants `mainEntity` resolvable on the page itself.
   const json =
     locale === DEFAULT_LOCALE
       ? graph(
@@ -128,6 +130,7 @@ export async function HomePage({ locale }: { readonly locale: Locale }) {
             locale,
             title: localizedProfile(locale).person.title,
           }),
+          personReferenceSchema(),
         )
 
   return (

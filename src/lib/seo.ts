@@ -231,6 +231,24 @@ export function personSchema(description: string): JsonLd {
   }
 }
 
+/**
+ * The Person again, cut down to what identifies them, for a page that is about the owner but
+ * is not the English homepage. Google's ProfilePage check resolves `mainEntity` within the
+ * page it is on: a bare `@id` pointing at a node defined on another URL is reported as
+ * "Invalid object type for field 'mainEntity'". Same `@id`, so it is still one entity.
+ */
+export function personReferenceSchema(): JsonLd {
+  return {
+    '@type': 'Person',
+    '@id': PERSON_ID,
+    name: person.name,
+    alternateName: [...person.alternateNames],
+    url: absoluteUrl('/'),
+    image: `${SITE_URL}${person.avatar}`,
+    sameAs: [...person.links, ...person.elsewhere].map((link) => link.url),
+  }
+}
+
 export const PROFILE_PAGE_ID = `${SITE_URL}/#profilepage`
 
 /**
