@@ -418,7 +418,7 @@ function ProjectCard({
             <span className="field-label text-muted-foreground/70 transition-colors duration-300 group-hover:text-glow group-focus-visible:text-glow">
               {pad(index + 1)}
             </span>
-            <span className="min-w-0 font-display text-title leading-[1.1] text-foreground">
+            <span className="min-w-0 font-pixel text-title leading-[1.1] text-foreground">
               <Fact id={`project.${project.id}.name`}>{project.name}</Fact>
             </span>
             <span className="ml-auto">

@@ -82,7 +82,7 @@ export function WritingStack({
               <time dateTime={post.date} className="writing-date field-label">
                 {postDate(post.date, dateLocale)}
               </time>
-              <span lang={postLang} className="writing-title font-display text-title">
+              <span lang={postLang} className="writing-title font-pixel text-title">
                 {post.title}
               </span>
               <ArrowUpRight aria-hidden className="writing-arrow" />

@@ -1344,7 +1344,7 @@ body {
  */
 @layer components {
   .tool-item {
-    @apply shrink-0 text-body text-foreground/85;
+    @apply shrink-0 font-pixel text-body text-foreground/85;
   }
   .tool-mark {
     @apply inline-flex items-baseline gap-1.5 whitespace-nowrap;
