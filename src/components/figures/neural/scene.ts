@@ -348,6 +348,9 @@ export function createNeuralScene(container: HTMLElement, options: { small: bool
       connections.dispose()
       particles.dispose()
       lighting.dispose()
+      // dispose() frees what three made but leaves the context itself to garbage collection;
+      // a browser keeps only a few alive per page, so it is handed back here.
+      renderer.forceContextLoss()
       renderer.dispose()
       renderer.domElement.remove()
     },

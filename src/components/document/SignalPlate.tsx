@@ -1565,6 +1565,10 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       gl.deleteShader(vertex)
       gl.deleteShader(fragment)
       gl.deleteBuffer(buffer)
+      // Hand the context back now instead of waiting on garbage collection: a browser keeps
+      // only a few alive per page, and every return to the homepage would otherwise add one.
+      // Only once the canvas has really left the page, so an effect re-run keeps its context.
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [fade])
 

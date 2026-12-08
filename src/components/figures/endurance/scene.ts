@@ -147,6 +147,9 @@ export function createOrbitScene(container: HTMLElement, options: { small: boole
       ship.dispose()
       occluderGeometry.dispose()
       occluderMaterial.dispose()
+      // dispose() frees what three made but leaves the context itself to garbage collection;
+      // a browser keeps only a few alive per page, so it is handed back here.
+      renderer.forceContextLoss()
       renderer.dispose()
       renderer.domElement.remove()
     },
