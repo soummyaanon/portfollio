@@ -43,6 +43,27 @@ function pad(value: number) {
   return String(value).padStart(2, '0')
 }
 
+/**
+ * The verified mark beside the name, as it stands beside it on X: the one spot of colour the
+ * masthead carries. Decoration for the heading, so it is hidden from the accessible name and
+ * the name stays the whole of the h1.
+ */
+function VerifiedMark() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 22 22"
+      className="size-[clamp(0.95rem,2.4vw,1.75rem)] shrink-0"
+    >
+      <circle cx="11" cy="11" r="6" fill="#fff" />
+      <path
+        fill="#1d9bf0"
+        d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"
+      />
+    </svg>
+  )
+}
+
 function Masthead() {
   const {
     t,
@@ -63,8 +84,7 @@ function Masthead() {
       {/* The byline sits on the same left edge as every section below it, so the page reads
           down one line from the name to the last row; only the sky above stays centred.
 
-          Two lines, tight leading, optical tracking pulled in — at this size the default
-          spacing reads loose. The only element on the site allowed to reach display size.
+          One line, with the verified mark after it; the largest type on the site.
           The portrait rides at the far end of the name's line, where the dates sit in the
           rows below: the sky above belongs to the hole, and the face belongs with the byline. */}
       <div className="measure-column">
@@ -74,15 +94,16 @@ function Masthead() {
         <div className="name-box flex items-center justify-between gap-[clamp(1rem,2.5vw,1.75rem)] border border-border">
           {/* The name is set in Latin in every language, in Geist Pixel Circle at its one weight (500):
               a synthesized bold would smear the dots, and negative tracking would make them touch. */}
-          <h1 lang="en" className="font-pixel-circle text-display font-medium leading-[0.95] tracking-normal text-foreground">
-            <span className="block">
-              <Fact id="person.given" className="shimmer-hover">{person.givenName}</Fact>
-            </span>
+          {/* One line, with the verified mark straight after it, as the name stands on X. Smaller
+              than the display size the two-line setting had, so the line fits a phone. */}
+          <div className="flex min-w-0 items-center gap-[clamp(0.375rem,0.9vw,0.75rem)]">
+          <h1 lang="en" className="whitespace-nowrap font-pixel-circle text-[clamp(1.2rem,0.4rem+3.6vw,2.75rem)] font-medium leading-[0.95] tracking-normal text-foreground">
+            <Fact id="person.given" className="shimmer-hover">{person.givenName}</Fact>
             {' '}
-            <span className="block">
-              <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
-            </span>
+            <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
           </h1>
+          <VerifiedMark />
+          </div>
           {/* The empty stretch between the name and the face, drawn as a hatched cell of its
               own (the rails' hatch), so the box reads as three deliberate cells. */}
           <span aria-hidden className="hatch name-hatch" />
