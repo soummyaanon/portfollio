@@ -4,6 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 import { AudioToggle } from './AudioToggle'
+import {
+  CURSOR_CAPTURE,
+  CURSOR_REFORM,
+  CURSOR_TAKEN,
+  cursorPull,
+  fallPosition,
+  fallRate,
+  launchFall,
+  markAlpha,
+  markRadius,
+  stepFall,
+  type Fall,
+} from './cursor-pull'
 import { KEPLER, PLATE_ROLL, PLATE_RS, PLATE_SEAT_X, PLATE_SEAT_Y } from './plate-geometry'
 import { EnduranceOrbit } from '@/components/figures/endurance/EnduranceOrbit'
 
@@ -72,6 +85,8 @@ uniform float uRs;       // the Schwarzschild radius, plate units — everything
 uniform vec2  uSeat;     // where the hole sits, plate space
 const int ROCKS = 14;
 uniform vec4  uRocks[ROCKS]; // rocks falling in: xyz in units of rs (disk in the xz plane, eye toward +z), w = radius, 0 = none
+uniform vec4  uMark;     // the taken cursor: xyz in units of rs, the rocks' frame; w = its height in rs, 0 = none
+uniform vec2  uMarkPose; // x = its turn about the line of sight, radians; y = its opacity
 uniform float uRoll;     // the camera's roll about the line of sight, radians: the disk's slant across the frame
 
 out vec4 fragColor;
@@ -396,6 +411,30 @@ void diskStep(vec3 pos, vec3 dir, float ds, float t, inout vec3 light, inout flo
 }
 
 /**
+ * The cursor's arrow, as a signed distance: tip up and to the left, tail down and to the right,
+ * as the native one is drawn. Seven vertices about the arrow's own centre, in units of its
+ * height, y up.
+ */
+const vec2 CURSOR[7] = vec2[7](
+  vec2(-0.232, 0.515), vec2(-0.232, -0.345), vec2(-0.021, -0.144), vec2(0.124, -0.485),
+  vec2(0.258, -0.428), vec2(0.113, -0.093), vec2(0.392, -0.093)
+);
+
+float sdCursor(vec2 p) {
+  float d = dot(p - CURSOR[0], p - CURSOR[0]);
+  float s = 1.0;
+  for (int i = 0, j = 6; i < 7; j = i, i++) {
+    vec2 e = CURSOR[j] - CURSOR[i];
+    vec2 w = p - CURSOR[i];
+    vec2 q = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+    d = min(d, dot(q, q));
+    bvec3 c = bvec3(p.y >= CURSOR[i].y, p.y < CURSOR[j].y, e.x * w.y > e.y * w.x);
+    if (all(c) || all(not(c))) s = -s;
+  }
+  return s * sqrt(d);
+}
+
+/**
  * A rock's orientation as it tumbles: a rotation built from two angles that run on the clock at
  * the rock's own rates, so no two turn alike.
  */
@@ -487,6 +526,17 @@ vec3 traceHole(vec2 b, float t, out float trans, out float captured) {
     if (bl < 7.0 || dot(off, off) < reach * reach) cand |= 1 << k;
   }
 
+  // The taken cursor is a candidate on the same terms as a rock.
+  bool markCand = false;
+  if (uMark.w > 0.0) {
+    vec3 oc = uMark.xyz - pos;
+    vec3 off = oc - dir * dot(oc, dir);
+    float reach = uMark.w + stray;
+    markCand = bl < 7.0 || dot(off, off) < reach * reach;
+  }
+  float cm = cos(uMarkPose.x);
+  float sm = sin(uMarkPose.x);
+
   for (int i = 0; i < 560; i++) {
     float r2 = dot(pos, pos);
     float r = sqrt(r2);
@@ -510,6 +560,28 @@ vec3 traceHole(vec2 b, float t, out float trans, out float captured) {
     // found by rays that went round it, so its image smears into an arc like the disk's does.
     // Each is a tumbling ellipsoid: the segment is carried into the rock's own frame, where it
     // is a unit sphere, and tested there.
+    // The taken cursor: a flat arrow facing the observer, met where this step of the ray
+    // crosses its plane. Traced like the rocks, so behind the hole it is found by the rays
+    // that went round and its image is drawn out along the shadow's edge as theirs is. A dark
+    // body with a lit rim: it blocks what is behind it and only its outline shines.
+    if (markCand) {
+      float d0 = dot(prev - uMark.xyz, fwd);
+      float d1 = dot(pos - uMark.xyz, fwd);
+      if (d0 * d1 <= 0.0 && d0 != d1) {
+        vec3 hp = mix(prev, pos, d0 / (d0 - d1)) - uMark.xyz;
+        vec2 q = vec2(hp.x, dot(hp, up));
+        q = vec2(cm * q.x + sm * q.y, -sm * q.x + cm * q.y) / uMark.w;
+        if (dot(q, q) < 0.6) {
+          float sd = sdCursor(q);
+          float aa = max(gRsPerPx / uMark.w, 1e-3);
+          float cover = smoothstep(aa, -aa, sd) * uMarkPose.y;
+          float rim = smoothstep(-0.06 - aa, -0.06 + aa, sd);
+          light += trans * cover * rim * vec3(1.5);
+          trans *= 1.0 - cover;
+        }
+      }
+    }
+
     bool struck = false;
     for (int k = 0; k < ROCKS; k++) {
       if (cand == 0) break;
@@ -924,6 +996,20 @@ void main() {
 }
 `
 
+/**
+ * The cursor mark's geometry. Its tip is at the origin and its body runs down and to the
+ * right, as the native arrow does: MARK_AXIS is the direction from tip to tail in degrees,
+ * screen space (y down), and the tip's heading is the opposite of it.
+ */
+const MARK_AXIS = 70
+/** The arrow's height and where its centre is from its tip, CSS px: where the taken body starts. */
+const MARK_HEIGHT = 19.4
+const MARK_CENTRE_X = 4.5
+const MARK_CENTRE_Y = 10
+const MARK_TIP_ANGLE = ((MARK_AXIS - 180) * Math.PI) / 180
+const MARK_TIP_X = Math.cos(MARK_TIP_ANGLE)
+const MARK_TIP_Y = Math.sin(MARK_TIP_ANGLE)
+
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
   if (!shader) return null
@@ -979,6 +1065,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const probeRef = useRef<HTMLSpanElement>(null)
   const paperProbeRef = useRef<HTMLSpanElement>(null)
+  const markRef = useRef<HTMLSpanElement>(null)
   const [supported, setSupported] = useState(true)
 
   /**
@@ -986,9 +1073,9 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
    * page and dissolve while the hole travels with it. Driven by a motion value, so
    * scrolling never re-renders React.
    *
-   * This is the one ambient motion left on the component: the pointer tilt and the hover
-   * slide are gone on purpose. The plate answers the strike and, hovered, shows the colours
-   * its objects really have; it never performs for the cursor.
+   * The pointer tilt and the hover slide are gone on purpose. The plate answers the strike,
+   * shows the colours its objects really have while hovered, and pulls on a cursor that comes
+   * near the hole (see cursor-pull.ts); far from the hole it leaves the cursor alone.
    */
   const prefersReducedMotion = useReducedMotion()
   const { scrollY } = useScroll()
@@ -1053,6 +1140,8 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     const uSeat = gl.getUniformLocation(program, 'uSeat')
     const uRoll = gl.getUniformLocation(program, 'uRoll')
     const uRocks = gl.getUniformLocation(program, 'uRocks')
+    const uMark = gl.getUniformLocation(program, 'uMark')
+    const uMarkPose = gl.getUniformLocation(program, 'uMarkPose')
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -1113,6 +1202,15 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     // it eases in over about half a second rather than snapping on with the cursor.
     let hoverTarget = 0
     let colour = 0
+
+    // The hand: where the mouse is in the viewport and whether it is over the plate itself.
+    // The mark is what is drawn of it near the hole, with the hold it has left and its turn.
+    const hand = { x: 0, y: 0, over: false }
+    // Held, it follows the hand; taken, it has left the hand and is `fall`, a body the tracer
+    // draws, with its height in rs and its turn about the line of sight.
+    const pulled = { phase: 'idle' as 'idle' | 'held' | 'taken', hold: 1, turn: 0, appear: 1, alpha: 0 }
+    const taken = { height: 0, turn: 0, age: 0 }
+    let fall: Fall | null = null
 
     /**
      * The camera — two fixed angles: an azimuth around the disk's axis and an elevation above
@@ -1178,6 +1276,16 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       gl.uniform2f(uSeat, PLATE_SEAT_X, PLATE_SEAT_Y)
       gl.uniform1f(uRoll, PLATE_ROLL)
       gl.uniform4fv(uRocks, rockData)
+      if (fall?.live) {
+        const at = fallPosition(fall)
+        // Dimmed by the same redshift factor the mark fades on, now against the horizon.
+        const seen = Math.min(1, taken.age / 0.12) * Math.min(1, 1.25 * Math.sqrt(Math.max(1 - 1 / fall.r, 0)))
+        gl.uniform4f(uMark, at[0], at[1], at[2], taken.height * Math.sqrt(fall.r / fall.r0))
+        gl.uniform2f(uMarkPose, taken.turn, seen)
+      } else {
+        gl.uniform4f(uMark, 0, 0, 0, 0)
+        gl.uniform2f(uMarkPose, 0, 0)
+      }
       gl.uniform4f(uCam, Math.cos(cam.az), Math.sin(cam.az), Math.sin(cam.elev), Math.cos(cam.elev))
       // Every probe is read every frame rather than cached, which is what lets a theme
       // flip take effect without any wiring between the toggle and this canvas.
@@ -1219,9 +1327,11 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
         }
       }
       const nextElapsed = (now - start) / 1000
-      stepRocks(Math.min(Math.max(nextElapsed - elapsed, 0), 0.1))
+      const step = Math.min(Math.max(nextElapsed - elapsed, 0), 0.1)
+      stepRocks(step)
       elapsed = nextElapsed
       colour += (hoverTarget - colour) * 0.06
+      pullCursor(step)
       draw(elapsed)
       frame = requestAnimationFrame(loop)
     }
@@ -1234,6 +1344,8 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
 
     function pause() {
       lastNow = 0
+      releaseCursor()
+      fall = null
       if (!frame) return
       cancelAnimationFrame(frame)
       frame = 0
@@ -1253,6 +1365,118 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       const at = toPlateSpace(event)
       if (!at) return
       hoverTarget = at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1 ? 1 : 0
+      // Only a mouse has a cursor to pull, and only while nothing else is under it: a control
+      // laid over the plate keeps its own cursor.
+      hand.x = event.clientX
+      hand.y = event.clientY
+      hand.over = event.pointerType === 'mouse' && event.target === canvas
+    }
+
+    function onPointerGone() {
+      hand.over = false
+    }
+
+    /** Hand the cursor back: the native one shows again and the mark is not drawn. */
+    function releaseCursor() {
+      if (pulled.phase === 'idle') return
+      pulled.phase = 'idle'
+      canvas!.style.cursor = ''
+      const mark = markRef.current
+      if (mark) mark.style.opacity = '0'
+    }
+
+    /**
+     * The hole's pull on the cursor, once a frame. Within reach the native cursor is hidden
+     * and the mark is drawn in its place: nearer the hole than the hand, turned to point at
+     * it and stretched along the line of fall. The hold eases toward its value, so a hand
+     * that crosses quickly is barely caught and one that lingers loses its cursor.
+     *
+     * At six rs the hole takes it. From there it is not the hand's any more: it is a body in
+     * the tracer, going round with the disk and falling in as the rocks do, and the hand has
+     * no cursor until that one is gone and the hand has backed off.
+     */
+    function pullCursor(dt: number) {
+      if (fall?.live) {
+        taken.turn -= 0.5 * fallRate(fall.r) * dt
+        taken.age += dt
+        stepFall(fall, dt)
+      }
+      const mark = markRef.current
+      const half = box.height / 2
+      if (!mark || !hand.over || half === 0 || fade.get() < 0.5) return releaseCursor()
+      const holeX = box.left + box.width / 2 + PLATE_SEAT_X * half
+      const holeY = box.top + half - PLATE_SEAT_Y * half
+      const dx = hand.x - holeX
+      const dy = hand.y - holeY
+      const px = Math.hypot(dx, dy)
+      const distance = px / half
+      const pull = cursorPull(distance)
+      if (!pull) return releaseCursor()
+
+      if (pulled.phase === 'idle') {
+        pulled.phase = 'held'
+        pulled.hold = 1
+        pulled.turn = 0
+        pulled.appear = 1
+        canvas!.style.cursor = 'none'
+      }
+      if (pulled.phase === 'taken') {
+        pulled.alpha *= 0.6
+        mark.style.opacity = pulled.alpha.toFixed(3)
+        if (fall?.live || distance < CURSOR_REFORM) return
+        pulled.phase = 'held'
+        pulled.hold = pull.hold
+        pulled.turn = 0
+        pulled.appear = 0
+      }
+
+      pulled.hold += (pull.hold - pulled.hold) * 0.16
+      pulled.appear = Math.min(1, pulled.appear + dt / 0.3)
+      const r = markRadius(distance, pulled.hold)
+      const depth = Math.sqrt(Math.max(1 - pulled.hold, 0))
+      const ux = px > 1e-3 ? dx / px : 0
+      const uy = px > 1e-3 ? dy / px : -1
+
+      // The arrow's tip leads. At rest it points up and to the left, as the native cursor
+      // does; the deeper it is, the more of its heading is the direction of the hole.
+      const lean = depth * depth
+      const headX = MARK_TIP_X * (1 - lean) - ux * lean
+      const headY = MARK_TIP_Y * (1 - lean) - uy * lean
+      const turn = Math.atan2(headY, headX) - MARK_TIP_ANGLE
+      pulled.turn += Math.atan2(Math.sin(turn - pulled.turn), Math.cos(turn - pulled.turn)) * 0.25
+
+      const tipX = ux * r * half
+      const tipY = uy * r * half
+      const along = 1 + 1.4 * lean
+      const across = 1 - 0.45 * lean
+      mark.style.transform =
+        `translate(${(holeX + tipX - box.left).toFixed(2)}px, ${(holeY + tipY - box.top).toFixed(2)}px) ` +
+        `rotate(${pulled.turn.toFixed(4)}rad) ` +
+        `rotate(${MARK_AXIS}deg) scale(${along.toFixed(3)}, ${across.toFixed(3)}) rotate(${-MARK_AXIS}deg)`
+      pulled.alpha = (r > CURSOR_CAPTURE ? markAlpha(r) : 0) * pulled.appear
+      mark.style.opacity = pulled.alpha.toFixed(3)
+      mark.style.filter = depth > 0.05 ? `blur(${(depth * 1.2).toFixed(2)}px)` : 'none'
+
+      if (r > CURSOR_TAKEN || fall?.live) return
+      // Taken. The body starts at the arrow's centre, on the plane through the hole that
+      // faces the observer, in the tracer's frame: plate offset turned by the camera's roll,
+      // in rs. An object beside the hole is seen half an rs further out than it is (the ray
+      // has had half its deflection by then), so it starts that much further in.
+      const ct = Math.cos(pulled.turn)
+      const st = Math.sin(pulled.turn)
+      const relX = (tipX + ct * MARK_CENTRE_X - st * MARK_CENTRE_Y) / half
+      const relY = -(tipY + st * MARK_CENTRE_X + ct * MARK_CENTRE_Y) / half
+      const cr = Math.cos(PLATE_ROLL)
+      const sr = Math.sin(PLATE_ROLL)
+      const bx = (cr * relX + sr * relY) / PLATE_RS
+      const by = (-sr * relX + cr * relY) / PLATE_RS
+      const seenAt = Math.hypot(bx, by)
+      const k = Math.max(seenAt - 0.5, 1.2) / seenAt
+      fall = launchFall([bx * k, Math.cos(cam.elev) * by * k, Math.sin(cam.elev) * by * k])
+      taken.height = MARK_HEIGHT / half / PLATE_RS
+      taken.turn = -pulled.turn - PLATE_ROLL
+      taken.age = 0
+      pulled.phase = 'taken'
     }
 
     /**
@@ -1317,6 +1541,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     window.addEventListener('scroll', measure, { passive: true })
     window.addEventListener('resize', measure, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onPointerGone)
     canvas.addEventListener('pointerdown', onPointerDown, { passive: true })
     reduceMotion.addEventListener('change', onMotionPreferenceChange)
 
@@ -1333,6 +1558,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       window.removeEventListener('scroll', measure)
       window.removeEventListener('resize', measure)
       window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', onPointerGone)
       canvas.removeEventListener('pointerdown', onPointerDown)
       reduceMotion.removeEventListener('change', onMotionPreferenceChange)
       gl.deleteProgram(program)
@@ -1340,7 +1566,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       gl.deleteShader(fragment)
       gl.deleteBuffer(buffer)
     }
-  }, [])
+  }, [fade])
 
   return (
     // The tilt is gone with the rest of the cursor theatre, but the perspective stays on the
@@ -1380,6 +1606,28 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
             hover and its cursor. */}
         {supported && (
           <EnduranceOrbit y={prefersReducedMotion ? undefined : parallax} opacity={prefersReducedMotion ? undefined : fade} />
+        )}
+
+        {/* The cursor as the hole has it: drawn only within the hole's reach, where the native
+            cursor is hidden, and placed by pullCursor every frame. It rides the canvas's
+            parallax and fade so its coordinates are the canvas's own. */}
+        {supported && !prefersReducedMotion && (
+          <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ y: parallax, opacity: fade }}>
+            <span
+              ref={markRef}
+              className="absolute left-0 top-0 block origin-top-left opacity-0 will-change-transform"
+            >
+              <svg width="14" height="21" viewBox="0 0 14 21" className="block overflow-visible">
+                <path
+                  d="M0.5 0.5V17.2L4.6 13.3L7.4 19.9L10 18.8L7.2 12.3H12.6Z"
+                  fill="#000"
+                  stroke="#fff"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </motion.div>
         )}
 
         {/* Where WebGL2 is unavailable the plate still prints: a field of points with a
