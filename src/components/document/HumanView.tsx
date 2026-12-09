@@ -53,7 +53,7 @@ function VerifiedMark() {
     <svg
       aria-hidden
       viewBox="0 0 22 22"
-      className="size-[clamp(0.95rem,2.4vw,1.75rem)] shrink-0"
+      className="size-[clamp(0.85rem,1.9vw,1.3rem)] shrink-0"
     >
       <circle cx="11" cy="11" r="6" fill="#fff" />
       <path
@@ -97,7 +97,7 @@ function Masthead() {
           {/* One line, with the verified mark straight after it, as the name stands on X. Smaller
               than the display size the two-line setting had, so the line fits a phone. */}
           <div className="flex min-w-0 items-center gap-[clamp(0.375rem,0.9vw,0.75rem)]">
-          <h1 lang="en" className="whitespace-nowrap font-pixel-circle text-[clamp(1.2rem,0.4rem+3.6vw,2.75rem)] font-medium leading-[0.95] tracking-normal text-foreground">
+          <h1 lang="en" className="whitespace-nowrap font-pixel-circle text-[clamp(1rem,0.3rem+2.7vw,2rem)] font-medium leading-[0.95] tracking-normal text-foreground">
             <Fact id="person.given" className="shimmer-hover">{person.givenName}</Fact>
             {' '}
             <Fact id="person.family" className="shimmer-hover">{person.familyName}</Fact>
