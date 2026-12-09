@@ -7,6 +7,7 @@ import { Analytics } from '@vercel/analytics/next'
 
 import { ThemeProvider } from './components/ThemeProvider'
 import { NavigationDock } from '@/components/ui/dock'
+import { ClickSound } from '@/components/ClickSound'
 import { PostHogProvider } from '../components/PostHogProvider'
 import { OPEN_GRAPH_DEFAULTS, SITE_URL, siteKeywords } from '@/lib/seo'
 import { person, studio } from '@/data/profile'
@@ -142,6 +143,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           {children}
           <NavigationDock />
+          <ClickSound />
         </ThemeProvider>
         <Analytics />
       </body>
