@@ -170,59 +170,56 @@
   --measure-column: 46rem;
   --measure-prose: 36rem;
 
-  /* Pitch black and pitch white, and nothing between them carries a hue. The page used to
-     sit a fraction to the cool side of neutral — every grey held a chroma of 0.002–0.006 at
-     260°, and neither end ever reached the stops. It is now literally black on white: 0 and
-     1 in oklch, chroma zero everywhere, so the extremes are the actual extremes and every
-     grey on the page is a pure lightness step with no tint in it at all.
+  /* Paper, not a lightbox. The light theme is a warm off-white ground with a soft charcoal
+     ink: neither end reaches the stops, because pure black on pure white is the hardest
+     contrast a screen can make and it reads as glare over a long page. Every neutral carries
+     the same faint warm tint (hue 80°, chroma under 0.012), so greys sit together like one
+     stock of paper rather than as screen greys. Body text still clears WCAG AAA against the
+     ground; the muted ramp clears AA. */
+  --background: oklch(0.9720 0.0060 85);
+  --foreground: oklch(0.2700 0.0080 70);
+  --card: oklch(0.9480 0.0070 85);
+  --card-foreground: oklch(0.2700 0.0080 70);
+  --popover: oklch(0.9800 0.0050 85);
+  --popover-foreground: oklch(0.2700 0.0080 70);
+  --primary: oklch(0.2700 0.0080 70);
+  --primary-foreground: oklch(0.9720 0.0060 85);
+  --secondary: oklch(0.5200 0.0100 75);
+  --secondary-foreground: oklch(0.9720 0.0060 85);
+  --muted: oklch(0.9400 0.0070 85);
+  --muted-foreground: oklch(0.4900 0.0110 70);
+  --accent: oklch(0.9150 0.0080 85);
+  --accent-foreground: oklch(0.2700 0.0080 70);
+  --destructive: oklch(0.4800 0.0100 70);
+  --border: oklch(0.8750 0.0090 82);
+  --input: oklch(0.8750 0.0090 82);
+  --ring: oklch(0.2700 0.0080 70);
 
-     One consequence worth knowing: at full black on full white the contrast is as high as a
-     screen can go, and hairlines and disabled states have nowhere left to hide. The mid-ramp
-     below is what carries all of the hierarchy now. */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0 0 0);
-  --card: oklch(0.9700 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0 0 0);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.5000 0 0);
-  --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.9600 0 0);
-  --muted-foreground: oklch(0.5000 0 0);
-  --accent: oklch(0.9200 0 0);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.4500 0 0);
-  --border: oklch(0.8700 0 0);
-  --input: oklch(0.8700 0 0);
-  --ring: oklch(0 0 0);
-
-  /* The "accent" is simply the darkest ink available, which is now as dark as ink gets. Used
-     for rules, live indicators, and the machine view's field keys. */
-  --signal: oklch(0 0 0);
-  --signal-ink: oklch(0 0 0);
-  /* The one accent on a grey site: a light ice-to-lavender gradient, kept to small marks. */
-  --glow: oklch(0.6000 0.0900 230);
-  --glow-2: oklch(0.5800 0.1000 295);
+  /* The "accent" is the ink itself. Used for rules, live indicators, and the machine view's
+     field keys. */
+  --signal: oklch(0.2700 0.0080 70);
+  --signal-ink: oklch(0.2700 0.0080 70);
+  /* The one accent on a grey site, darkened to hold on paper: dusk blue to muted violet. */
+  --glow: oklch(0.5400 0.0750 235);
+  --glow-2: oklch(0.5200 0.0850 295);
 
   /* The pale bloom behind the employer that is being withheld. Grey, like everything else. */
-  --withheld-tint: oklch(0.5500 0 0);
-  /* Contribution levels: a straight lightness ramp, running to the stops at both ends. */
-  --chart-1: oklch(0.9300 0 0);
-  --chart-2: oklch(0.7800 0 0);
-  --chart-3: oklch(0.6000 0 0);
-  --chart-4: oklch(0.3800 0 0);
-  --chart-5: oklch(0 0 0);
-  --sidebar: oklch(0.9700 0 0);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0 0 0);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.9200 0 0);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(0.8700 0 0);
-  --sidebar-ring: oklch(0 0 0);
-  --destructive-foreground: oklch(1 0 0);
+  --withheld-tint: oklch(0.5800 0.0100 75);
+  /* Contribution levels: a lightness ramp in the paper's own tint. */
+  --chart-1: oklch(0.9150 0.0080 85);
+  --chart-2: oklch(0.7900 0.0100 80);
+  --chart-3: oklch(0.6300 0.0110 75);
+  --chart-4: oklch(0.4500 0.0100 70);
+  --chart-5: oklch(0.2700 0.0080 70);
+  --sidebar: oklch(0.9480 0.0070 85);
+  --sidebar-foreground: oklch(0.2700 0.0080 70);
+  --sidebar-primary: oklch(0.2700 0.0080 70);
+  --sidebar-primary-foreground: oklch(0.9720 0.0060 85);
+  --sidebar-accent: oklch(0.9150 0.0080 85);
+  --sidebar-accent-foreground: oklch(0.2700 0.0080 70);
+  --sidebar-border: oklch(0.8750 0.0090 82);
+  --sidebar-ring: oklch(0.2700 0.0080 70);
+  --destructive-foreground: oklch(0.9720 0.0060 85);
   --shadow-color: #000000;
   --shadow-opacity: 0.05;
   --shadow-blur: 4px;
@@ -1007,9 +1004,10 @@ body {
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --rail: clamp(0.625rem, 0.2rem + 1.6vw, 1.75rem);
   --rail-ruler: 0.5rem;
-  --rail-hatch: oklch(1 0 0 / 0.1);
-  --rail-tick: oklch(1 0 0 / 0.32);
-  --rail-mark: oklch(1 0 0 / 0.55);
+  /* Drawn in the page's own ink, so the rails read on paper and on night alike. */
+  --rail-hatch: color-mix(in oklch, var(--foreground) 10%, transparent);
+  --rail-tick: color-mix(in oklch, var(--foreground) 32%, transparent);
+  --rail-mark: color-mix(in oklch, var(--foreground) 55%, transparent);
   position: relative;
   padding-inline: var(--gutter);
   container-type: inline-size;
@@ -1167,7 +1165,8 @@ body {
    property rather than an `animation-delay` utility: this rule is unlayered, so its
    `animation` shorthand beat Tailwind's utilities layer and reset every delay to 0. */
 .text-shimmer {
-  background-image: linear-gradient(105deg, oklch(0.9 0 0) 0 43%, oklch(1 0 0) 50%, oklch(0.9 0 0) 57% 100%);
+  --shimmer-rest: color-mix(in oklch, var(--foreground) 86%, var(--background));
+  background-image: linear-gradient(105deg, var(--shimmer-rest) 0 43%, var(--foreground) 50%, var(--shimmer-rest) 57% 100%);
   background-size: 260% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
@@ -1188,7 +1187,8 @@ body {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .shimmer-hover:hover,
   .text-shimmer:hover {
-    background-image: linear-gradient(105deg, oklch(0.7 0 0) 0 40%, oklch(1 0 0) 50%, oklch(0.7 0 0) 60% 100%);
+    --shimmer-rest: color-mix(in oklch, var(--foreground) 68%, var(--background));
+    background-image: linear-gradient(105deg, var(--shimmer-rest) 0 40%, var(--foreground) 50%, var(--shimmer-rest) 60% 100%);
     background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -1296,7 +1296,7 @@ body {
 }
 
 .project-hatch {
-  background-image: repeating-linear-gradient(-45deg, oklch(1 0 0 / 0.13) 0 1px, transparent 1px 7px);
+  background-image: repeating-linear-gradient(-45deg, color-mix(in oklch, var(--foreground) 13%, transparent) 0 1px, transparent 1px 7px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1456,8 +1456,8 @@ body {
   background: var(--background);
   /* A lit top edge, and the shade this card throws on the one behind it. */
   box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.04),
-    0 -0.75rem 1.25rem -0.875rem oklch(0 0 0 / 0.9);
+    inset 0 1px 0 oklch(1 0 0 / 0.6),
+    0 -0.75rem 1.25rem -0.875rem oklch(0.35 0.01 70 / 0.18);
   transition:
     translate 480ms var(--ease-out-quint),
     background-color 240ms var(--ease-out-quint),
@@ -1738,3 +1738,26 @@ body {
   .hatch::before,
   .hatch::after { display: none; }
 }
+
+/* ── Paper theme ───────────────────────────────────────────────────────────────────────────
+   The few things above that are drawn in light on purpose, turned for a light ground. Kept
+   together so the dark theme, which is the one the page was composed in, reads unchanged. */
+.dark .writing-card {
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.04),
+    0 -0.75rem 1.25rem -0.875rem oklch(0 0 0 / 0.9);
+}
+
+/* The hatch tiles are SVG drawn in white; on paper the same lines are wanted in ink. */
+html:not(.dark) .hatch::before,
+html:not(.dark) .hatch::after {
+  filter: invert(1);
+}
+
+/* Contribution levels on paper: the paper's own grey for an empty day, then the accent's
+   dusk blue deepening toward violet, the dark theme's ramp read the other way round. */
+html:not(.dark) .contribution-graph td[data-level='0']::before { background-color: oklch(0.915 0.008 85); }
+html:not(.dark) .contribution-graph td[data-level='1']::before { background-color: oklch(0.82 0.03 235); }
+html:not(.dark) .contribution-graph td[data-level='2']::before { background-color: oklch(0.70 0.05 235); }
+html:not(.dark) .contribution-graph td[data-level='3']::before { background-color: oklch(0.58 0.07 245); }
+html:not(.dark) .contribution-graph td[data-level='4']::before { background-color: oklch(0.48 0.09 290); }

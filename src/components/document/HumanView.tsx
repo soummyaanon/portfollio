@@ -20,6 +20,8 @@ import { SignalPlate } from './SignalPlate'
 import { WritingStack } from './WritingStack'
 import { Disclosure, DisclosureMark } from './Disclosure'
 import { ToolMark } from './ToolMark'
+import { ThemeSwitch } from './ThemeSwitch'
+import { ModeToggle } from './ModeToggle'
 import { orgVeilClass } from './withheld'
 import { Marquee } from '@/components/ui/marquee'
 import type { PostSummary } from './types'
@@ -592,6 +594,13 @@ function SiteLinks() {
           </li>
         ))}
       </ul>
+      {/* The page's two switches, the reader's own settings rather than places to go, set a
+          step below the links: how it looks, and who it is written for. */}
+      <div className="field-label mt-5 flex items-center justify-center gap-5 text-muted-foreground">
+        <ThemeSwitch />
+        <span aria-hidden className="block h-3 w-px bg-border" />
+        <ModeToggle />
+      </div>
     </nav>
   )
 }

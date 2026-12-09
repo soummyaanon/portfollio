@@ -971,7 +971,11 @@ void main() {
     debris = infall(rel, uTime, px) * smoothstep(holeR * 1.3, holeR * 2.6, holeD) * uField;
   }
 
-  vec3 col = diskSeen + warm * (ring + bloom) + uInk * (starInk + debris);
+  // Everything is first composed as light. On a dark ground the stars take the page's pale ink
+  // here; on a light ground the ink is near black, which as light is nothing at all, so the
+  // whole plate is lit in white and printed as a negative at the end instead.
+  vec3 starTint = mix(uInk, vec3(1.0), uShadow);
+  vec3 col = diskSeen + warm * (ring + bloom) + starTint * (starInk + debris);
 
   // One mask, applied last, covering everything — so nothing reaches the edge of the drawing
   // buffer and the plate has no boundary of its own.
@@ -992,6 +996,10 @@ void main() {
   vec3 hue = col / max(alpha, 1e-4);
   float dither = hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 19.19) - 1.0;
   alpha = clamp(alpha + dither / 255.0 * smoothstep(0.0, 3.0 / 255.0, alpha), 0.0, 1.0);
+  // On paper the plate is a negative, the way survey plates were printed: light becomes ink,
+  // so the disk, the ring and the stars are laid down in the page's own charcoal. Hovered, the
+  // disk keeps its colour, taken down far enough to hold against a pale ground.
+  hue = mix(hue, mix(uInk, hue * 0.55, uColour), uShadow);
   fragColor = vec4(clamp(hue, 0.0, 1.0), alpha * uOpacity);
 }
 `

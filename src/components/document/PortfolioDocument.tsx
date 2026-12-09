@@ -6,7 +6,6 @@ import { LayoutGroup } from 'framer-motion'
 import { DocumentModeProvider, useDocumentMode } from './DocumentMode'
 import { HumanView } from './HumanView'
 import { SpecimenSheet } from './SpecimenSheet'
-import { ModeToggle } from './ModeToggle'
 import type { PostSummary } from './types'
 import type { WorkbenchSlide } from './Workbench'
 
@@ -49,7 +48,6 @@ function Surface({ posts, contributions, workbench }: DocumentProps) {
    */
   return (
     <LayoutGroup>
-      <ModeToggle />
       {mode === 'human' ? (
         <HumanView posts={posts} contributions={contributions} workbench={workbench} />
       ) : (

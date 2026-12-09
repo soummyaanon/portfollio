@@ -6,6 +6,8 @@ import { Check, Copy } from 'lucide-react'
 import { education, person, projects, roles, skills, now, studio } from '@/data/profile'
 import { Connective, Fact } from './Fact'
 import { orgVeilClass } from './withheld'
+import { ModeToggle } from './ModeToggle'
+import { ThemeSwitch } from './ThemeSwitch'
 import type { PostSummary } from './types'
 
 /**
@@ -369,9 +371,14 @@ export function SpecimenSheet({ posts }: { readonly posts: readonly PostSummary[
         </RecordBlock>
       )}
 
-      <p className="border-t border-border pt-[var(--space-group)] font-mono text-caption text-muted-foreground">
-        End of record.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-[var(--space-group)] font-mono text-caption text-muted-foreground">
+        <p>End of record.</p>
+        <div className="field-label flex items-center gap-5">
+          <ThemeSwitch />
+          <span aria-hidden className="block h-3 w-px bg-border" />
+          <ModeToggle />
+        </div>
+      </div>
     </div>
   )
 }

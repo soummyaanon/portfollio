@@ -139,7 +139,7 @@ export default function RootLayout({
             registerTool() call is readable as written (see public/webmcp.js). Async, so React
             hoists it into <head>; it does nothing in browsers without document.modelContext. */}
         <script async src="/webmcp.js" />
-        <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           {children}
           <NavigationDock />
         </ThemeProvider>
