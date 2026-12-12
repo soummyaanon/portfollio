@@ -153,7 +153,7 @@ function CopyRecord({ posts }: { readonly posts: readonly PostSummary[] }) {
 
 export function SpecimenSheet({ posts }: { readonly posts: readonly PostSummary[] }) {
   return (
-    <div className="mx-auto w-full max-w-[62rem] px-[clamp(1.25rem,4vw,4rem)] pb-[var(--space-section)] pt-[clamp(4.75rem,6vw,6rem)]">
+    <div className="mx-auto w-full max-w-[62rem] px-[clamp(1.25rem,4vw,4rem)] pb-[var(--space-foot)] pt-[clamp(4.75rem,6vw,6rem)]">
       <header className="pb-[var(--space-group)]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <h2 className="font-mono text-caption uppercase tracking-[0.2em] text-foreground">
