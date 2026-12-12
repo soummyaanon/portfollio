@@ -29,12 +29,6 @@ const en = {
     projects: 'Projects',
     email: 'Email',
   },
-  /** The switcher on an English page points at Hindi, so it speaks Hindi. */
-  switcher: {
-    target: 'hi' as Locale,
-    label: 'हिन्दी में पढ़ें',
-    glyph: 'हि',
-  },
   mode: {
     group: 'Document rendering',
     human: 'Human',
@@ -118,11 +112,6 @@ const hi: Dictionary = {
     blogs: 'ब्लॉग',
     projects: 'प्रोजेक्ट',
     email: 'ईमेल',
-  },
-  switcher: {
-    target: 'en',
-    label: 'Read in English',
-    glyph: 'EN',
   },
   mode: {
     group: 'डॉक्यूमेंट का रूप',

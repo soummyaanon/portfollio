@@ -58,6 +58,7 @@ export interface Person {
   readonly avatar: string
   readonly focus: readonly string[]
   readonly interests: readonly string[]
+  /** The profiles the dock links to, in dock order. Each label needs an icon in `dock.tsx`. */
   readonly links: readonly Link[]
   /**
    * Other public profiles under the same name: where the writing is cross-posted and where
@@ -185,11 +186,13 @@ export const person: Person = {
     { label: 'GitHub', url: 'https://github.com/soummyaanon' },
     { label: 'X', url: 'https://x.com/SoumyapX' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/soumyapanda12/' },
+    { label: 'Peerlist', url: 'https://peerlist.io/somyaranjan' },
+    { label: 'Reddit', url: 'https://www.reddit.com/user/Capital-Score2826/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/anonymous__warior/' },
   ],
   elsewhere: [
     { label: 'DEV', url: 'https://dev.to/soummyaanon' },
     { label: 'Hashnode', url: 'https://hashnode.com/@Soumyaranjan' },
-    { label: 'Peerlist', url: 'https://peerlist.io/somyaranjan' },
   ],
   email: 'soumyaranjanpanda910@gmail.com',
 }

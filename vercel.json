@@ -61,12 +61,6 @@
       "headers": { "Content-Type": "text/markdown; charset=utf-8" },
       "dest": "/index.md"
     },
-    {
-      "src": "/",
-      "has": [{ "type": "cookie", "key": "lang", "value": "hi" }],
-      "status": 307,
-      "headers": { "Location": "/hi/" }
-    },
     { "handle": "filesystem" },
     {
       "src": "/(.*)",

@@ -10,16 +10,19 @@ import {
   useTransform,
 } from "motion/react"
 import type { MotionProps } from "motion/react"
-import { Home, FileText, FolderOpen, Github, Linkedin, Mail } from "lucide-react"
-import { FaXTwitter } from "react-icons/fa6"
-import { usePathname } from "next/navigation"
+import { Home, FileText, FolderOpen, Mail } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { person } from "@/data/profile"
-import { counterpartPath, LOCALE_COOKIE, localizePath, type Locale } from "@/i18n/config"
-import { shouldNudge } from "@/i18n/nudge"
+import { localizePath } from "@/i18n/config"
 import { useI18n } from "@/i18n/useLocale"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { GithubDark } from "@/components/ui/svgs/githubDark"
+import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { XDark } from "@/components/ui/svgs/xDark"
+import { Peerlist } from "@/components/ui/svgs/peerlist"
+import { Reddit } from "@/components/ui/svgs/reddit"
+import { InstagramIcon } from "@/components/ui/svgs/instagramIcon"
 
 export interface DockProps extends VariantProps<typeof dockVariants> {
   className?: string
@@ -56,7 +59,7 @@ const isMotionValueNumber = (
 }
 
 const dockVariants = cva(
-  "supports-backdrop-blur:bg-neutral-300/20 supports-backdrop-blur:dark:bg-neutral-300/10 mx-auto mt-8 flex h-[48px] w-max items-center justify-center gap-3 rounded-2xl border border-black/30 dark:border-white/30 p-2 backdrop-blur-lg"
+  "supports-backdrop-blur:bg-neutral-300/20 supports-backdrop-blur:dark:bg-neutral-300/10 mx-auto mt-8 flex h-[48px] w-max items-center justify-center gap-1.5 sm:gap-3 rounded-2xl border border-black/30 dark:border-white/30 p-2 backdrop-blur-lg"
 )
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
@@ -480,53 +483,8 @@ const DockSeparator = ({
 
 DockSeparator.displayName = "DockSeparator"
 
-/**
- * Saves the visitor's choice before the switcher's link is followed. `vercel.json` reads it
- * on `/`, so a choice made once is honoured on every later visit and beats whatever language
- * the browser asks for.
- */
-function rememberLocale(locale: Locale) {
-  const secure = window.location.protocol === "https:" ? "; secure" : ""
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax${secure}`
-}
-
-/** Remembers that this tab has been nudged, so the pulse is once per visit, not per page. */
-const NUDGE_KEY = "lang-nudged"
-
-/**
- * True once, after mount, for a visitor reading English who has never chosen a language and
- * is in India or prefers Hindi (see `shouldNudge`). Decided in an effect, never during render: the time zone and
- * the cookie exist only in the browser, and reading them while rendering would make the
- * prerendered HTML disagree with the hydrated page.
- */
-function useLanguageNudge(locale: Locale) {
-  const [nudge, setNudge] = React.useState(false)
-
-  React.useEffect(() => {
-    let timeZone: string | undefined
-    try {
-      timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    } catch {
-      return
-    }
-    if (!shouldNudge({ locale, timeZone, language: navigator.language, cookie: document.cookie })) return
-
-    // Storage can be blocked; the pulse then simply plays on each page, which is harmless.
-    try {
-      if (window.sessionStorage.getItem(NUDGE_KEY)) return
-      window.sessionStorage.setItem(NUDGE_KEY, "1")
-    } catch {}
-
-    setNudge(true)
-  }, [locale])
-
-  return nudge
-}
-
 const NavigationDock = () => {
-  const pathname = usePathname() ?? "/"
   const { locale, t } = useI18n()
-  const nudge = useLanguageNudge(locale)
   const [dockSize, setDockSize] = useState(DEFAULT_SIZE)
   const dockSizeSpring = useSpring(dockSize, {
     mass: 0.12,
@@ -573,38 +531,28 @@ const NavigationDock = () => {
         <DockIcon tooltip={t.nav.projects} href={localizePath("/projects/", locale)}>
           <Icons.projects className="size-6" strokeWidth={1} />
         </DockIcon>
-        {/* The language switch: a real link to the same page in the other language, labelled
-            in that language, so it reads to the person it is for. */}
-        <DockIcon
-          tooltip={t.switcher.label}
-          href={counterpartPath(pathname, t.switcher.target)}
-          onClick={() => rememberLocale(t.switcher.target)}
-        >
-          <span
-            lang={t.switcher.target}
-            className={cn(
-              "flex items-center justify-center text-[0.8rem] font-medium leading-none",
-              nudge && "lang-nudge"
-            )}
-          >
-            {t.switcher.glyph}
-          </span>
-        </DockIcon>
         <DockSeparator
           currentSize={dockSize}
           onResizeStart={handleResizeStart}
           onResize={handleResize}
           onResizeEnd={handleResizeEnd}
         />
-        <DockIcon tooltip="GitHub" href="https://github.com/soummyaanon" external>
-          <Icons.gitHub className="size-6" strokeWidth={1} />
-        </DockIcon>
-        <DockIcon tooltip="LinkedIn" href="https://www.linkedin.com/in/soumyapanda12/" external>
-          <Icons.linkedin className="size-6" strokeWidth={1} />
-        </DockIcon>
-        <DockIcon tooltip="X" href="https://x.com/SoumyapX" external>
-          <Icons.x className="size-6" strokeWidth={1} />
-        </DockIcon>
+        {person.links.map((link) => {
+          const social = SocialIcons[link.label]
+          if (!social) return null
+          const { Mark, onPhones } = social
+          return (
+            <DockIcon
+              key={link.url}
+              tooltip={link.label}
+              href={link.url}
+              external
+              className={onPhones ? undefined : "hidden sm:flex"}
+            >
+              <Mark className="size-5" aria-hidden />
+            </DockIcon>
+          )
+        })}
         <DockIcon tooltip={t.nav.email} onClick={navigateToEmail}>
           <Icons.email className="size-6" strokeWidth={1} />
         </DockIcon>
@@ -619,10 +567,26 @@ const Icons = {
   home: Home,
   blogs: FileText,
   projects: FolderOpen,
-  gitHub: Github,
-  linkedin: Linkedin,
-  x: FaXTwitter,
   email: Mail,
+}
+
+/**
+ * Brand marks from svgl, keyed by the label in `person.links`. They are filled glyphs, so
+ * they sit a step smaller than the 1px-stroke page icons to carry the same visual weight.
+ *
+ * All ten icons need about 470px, wider than a phone. Below `sm` the dock keeps only the
+ * profiles marked `onPhones`, which with the tighter gap fits a 360px screen; the others are
+ * still linked from the Contact and About pages.
+ */
+const SocialIcons: Partial<
+  Record<string, { Mark: React.ComponentType<React.SVGProps<SVGSVGElement>>; onPhones: boolean }>
+> = {
+  GitHub: { Mark: GithubDark, onPhones: true },
+  X: { Mark: XDark, onPhones: true },
+  LinkedIn: { Mark: Linkedin, onPhones: true },
+  Peerlist: { Mark: Peerlist, onPhones: false },
+  Reddit: { Mark: Reddit, onPhones: false },
+  Instagram: { Mark: InstagramIcon, onPhones: false },
 }
 
 export { Dock, DockIcon, DockSeparator, NavigationDock, dockVariants }

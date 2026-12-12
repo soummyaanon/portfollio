@@ -4,9 +4,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { education, projects, roles } from '@/data/profile'
-import { basePath, counterpartPath, languageAlternates, localeFromPath } from '@/i18n/config'
+import { languageAlternates, localeFromPath } from '@/i18n/config'
 import { dictionary } from '@/i18n/dictionaries'
-import { shouldNudge } from '@/i18n/nudge'
 import { HINDI, localizedProfile } from '@/i18n/profile'
 
 describe('Hindi profile overlay', () => {
@@ -63,10 +62,6 @@ describe('dictionaries', () => {
     expect(dictionary('hi').months).toHaveLength(12)
   })
 
-  it('point each switcher at the other language', () => {
-    expect(dictionary('en').switcher.target).toBe('hi')
-    expect(dictionary('hi').switcher.target).toBe('en')
-  })
 })
 
 describe('locale paths', () => {
@@ -79,25 +74,6 @@ describe('locale paths', () => {
     expect(localeFromPath('/hiring/')).toBe('en')
   })
 
-  it('strips the prefix', () => {
-    expect(basePath('/hi')).toBe('/')
-    expect(basePath('/hi/')).toBe('/')
-    expect(basePath('/hi/projects/')).toBe('/projects/')
-    expect(basePath('/blogs/')).toBe('/blogs/')
-  })
-
-  it('sends the switcher to the same page in the other language', () => {
-    expect(counterpartPath('/', 'hi')).toBe('/hi/')
-    expect(counterpartPath('/projects', 'hi')).toBe('/hi/projects/')
-    expect(counterpartPath('/hi/blogs', 'en')).toBe('/blogs/')
-    expect(counterpartPath('/hi', 'en')).toBe('/')
-  })
-
-  it('lands an untranslated post on the writing index rather than a 404', () => {
-    expect(counterpartPath('/blogs/agentchatmanager', 'hi')).toBe('/hi/blogs/')
-    expect(counterpartPath('/no-such-page/', 'hi')).toBe('/hi/')
-  })
-
   it('declares every language and an x-default as alternates', () => {
     expect(languageAlternates('/projects/')).toEqual({
       en: '/projects/',
@@ -108,58 +84,14 @@ describe('locale paths', () => {
 })
 
 describe('language redirect', () => {
-  // vercel.json uses `routes` (so the homepage can answer `Accept: text/markdown` before the
-  // filesystem serves index.html); a redirect is a route with a status and a Location header.
+  // The dock's language switch is gone, so nothing can send a visitor back from Hindi. A
+  // redirect from `/` to `/hi/` (the old `lang=hi` cookie one, or one on the browser's
+  // language) would strand them there.
   const config = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8')) as {
-    routes: {
-      src?: string
-      has?: { type: string; key?: string; value?: string }[]
-      missing?: { type: string; key?: string }[]
-      status?: number
-      headers?: Record<string, string>
-    }[]
+    routes: { headers?: Record<string, string> }[]
   }
-  const toHindi = config.routes.filter((rule) => rule.headers?.Location === '/hi/')
 
-  it('is temporary, so a browser never caches one visitor’s language for the URL', () => {
-    expect(toHindi.length).toBeGreaterThan(0)
-    for (const rule of toHindi) expect([302, 303, 307]).toContain(rule.status)
-  })
-
-  it('follows only a choice the visitor made, never the browser’s language', () => {
-    // Google advises against redirecting on perceived language: a crawler that sends a Hindi
-    // Accept-Language would be bounced off the English homepage. hreflang and the dock's nudge
-    // point people at the translation instead.
-    for (const rule of toHindi) {
-      expect(rule.has).toEqual([{ type: 'cookie', key: 'lang', value: 'hi' }])
-    }
-  })
-})
-
-describe('India nudge', () => {
-  it('invites an English reader in India who has never chosen', () => {
-    expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Kolkata', cookie: '' })).toBe(true)
-    expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Calcutta', cookie: 'ph_x=1' })).toBe(true)
-  })
-
-  it('invites a reader whose browser puts Hindi first, wherever they are', () => {
-    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'hi-IN', cookie: '' })).toBe(true)
-    expect(shouldNudge({ locale: 'en', timeZone: undefined, language: 'hi', cookie: '' })).toBe(true)
-    // Hindi first, but a choice already saved.
-    expect(shouldNudge({ locale: 'en', timeZone: undefined, language: 'hi', cookie: 'lang=en' })).toBe(false)
-    // Another language that merely starts with the letters.
-    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'hil', cookie: '' })).toBe(false)
-    expect(shouldNudge({ locale: 'en', timeZone: 'Europe/London', language: 'en-GB', cookie: '' })).toBe(false)
-  })
-
-  it('stays quiet once a language has been chosen, either way', () => {
-    expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Kolkata', cookie: 'lang=en' })).toBe(false)
-    expect(shouldNudge({ locale: 'en', timeZone: 'Asia/Kolkata', cookie: 'a=1; lang=hi' })).toBe(false)
-  })
-
-  it('stays quiet outside India and on pages already in Hindi', () => {
-    expect(shouldNudge({ locale: 'en', timeZone: 'America/New_York', cookie: '' })).toBe(false)
-    expect(shouldNudge({ locale: 'en', timeZone: undefined, cookie: '' })).toBe(false)
-    expect(shouldNudge({ locale: 'hi', timeZone: 'Asia/Kolkata', cookie: '' })).toBe(false)
+  it('never sends the English homepage to the Hindi one', () => {
+    expect(config.routes.filter((rule) => rule.headers?.Location === '/hi/')).toEqual([])
   })
 })
