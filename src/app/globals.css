@@ -1361,6 +1361,11 @@ body {
   .edge-blur { display: none; }
 }
 
+/* Hatched cells drawn in dots instead (DitherField.tsx): the hatch steps aside for the dither,
+   so a cell is never drawn twice. */
+.hatch:has(> .dither-fill)::before,
+.hatch:has(> .dither-fill)::after { display: none; }
+
 /* ── A slight parallax ─────────────────────────────────────────────────────────────────────
    Two quiet moves, both tied directly to the scroll position with CSS scroll timelines, so
    there is no listener and no script: a project screenshot travels inside its

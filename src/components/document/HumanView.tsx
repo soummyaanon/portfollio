@@ -25,6 +25,7 @@ import { ModeToggle } from './ModeToggle'
 import { orgVeilClass } from './withheld'
 import { Marquee } from '@/components/ui/marquee'
 import type { PostSummary } from './types'
+import { DitherField } from '@/components/dither/DitherField'
 
 /**
  * The reading view: one vertical axis, three nested measures, and no hue at all.
@@ -108,7 +109,10 @@ function Masthead() {
           </div>
           {/* The empty stretch between the name and the face, drawn as a hatched cell of its
               own (the rails' hatch), so the box reads as three deliberate cells. */}
-          <span aria-hidden className="hatch name-hatch" />
+          <span aria-hidden className="hatch name-hatch">
+            {/* In dots, after the GitHub profile card: densest beside the portrait. */}
+            <DitherField shape="left" peak={0.85} curve={1.3} className="absolute inset-0 h-full w-full text-foreground opacity-55" />
+          </span>
           <div className="elevate size-[clamp(3.25rem,5.5vw,4.5rem)] shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-border">
             <PortraitViewer
               avatar={person.avatar}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import {
@@ -15,6 +15,8 @@ import {
 
 import { PORTRAIT_PATH } from '@/data/profile'
 
+import { createPortraitDither, type PortraitDither } from './portraitDither'
+
 /**
  * The avatar, and the full photo it opens into.
  *
@@ -22,7 +24,9 @@ import { PORTRAIT_PATH } from '@/data/profile'
  * over the avatar, clipped to its circle and tipped back in depth, then travels to the
  * middle of the screen as the clip opens into a softly rounded rectangle and the tilt
  * settles flat. Open, it leans a few degrees toward the pointer with a faint sheen where
- * the light would catch it. Closing straightens it and shrinks it, flat, back into the circle.
+ * the light would catch it, and once it lands the photo develops into a 1-bit dither in the
+ * page's ink (see `portraitDither.ts`), with a lens under the pointer that shows the photo.
+ * Closing turns it back into the photo, straightens it and shrinks it, flat, into the circle.
  *
  * The travel is a hand-written FLIP (one element, translate + uniform scale + clip-path)
  * rather than a shared `layoutId`: layout animations measure the element on screen, and a
@@ -86,111 +90,23 @@ function place(natural: Size, avatar: DOMRect): Geometry {
 }
 
 /**
- * A water surface for the open photo. Two noise fields drift in different directions, like
- * two wave trains crossing, and their sum displaces the image's pixels. The same field lit
- * as a bump map gives the soft highlights light makes on moving water. While `hovered` the
- * surface comes alive within a moment; on leave it calms to still and the loop stops.
- * Runs only while the photo is open (`running`), and never under reduced motion.
- *
- * Each frame writes the filter's attributes directly, not through React state, so the
- * motion costs no re-renders. The filter region overhangs the image by more than the waves
- * travel, so the drifting noise always covers it.
+ * The dither over the open photo: created once the photo has landed, so the flight is plain
+ * compositor motion, and released the moment closing starts, so the photo travels home.
  */
-function useLiquid(running: boolean, hovered: boolean, target: React.RefObject<HTMLElement | null>) {
-  const id = `liquid-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
-  const url = `url(#${id})`
-  const waveA = useRef<SVGFEOffsetElement>(null)
-  const waveB = useRef<SVGFEOffsetElement>(null)
-  const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const shine = useRef<SVGFECompositeElement>(null)
-  const hoveredRef = useRef(hovered)
-  hoveredRef.current = hovered
-
-  // The loop's state outlives renders: hover toggling must not restart or cut it, so a
-  // leave lets it settle on its own and only closing stops it outright.
-  const loop = useRef({ frame: 0, level: 0, time: 0, last: 0, active: false })
+function useDither(landed: boolean, still: boolean, canvas: React.RefObject<HTMLCanvasElement | null>, photo: React.RefObject<HTMLImageElement | null>) {
+  const dither = useRef<PortraitDither | null>(null)
 
   useEffect(() => {
-    const state = loop.current
-    const element = target.current
-    if (!running) {
-      // Closing: drop the filter at once so the trip home is plain, compositor-only motion.
-      cancelAnimationFrame(state.frame)
-      state.active = false
-      state.level = 0
-      if (element) element.style.filter = ''
-      return
+    if (!landed || !canvas.current || !photo.current) return
+    const created = createPortraitDither(canvas.current, photo.current, { still })
+    dither.current = created
+    return () => {
+      created?.dispose()
+      dither.current = null
     }
-    if (!hovered || state.active || !element) return
+  }, [landed, still, canvas, photo])
 
-    // The filter is attached only while there is water to show. Left on with nothing to
-    // do, it would still be recomputed every frame the photo moves.
-    state.active = true
-    state.last = performance.now()
-    element.style.filter = url
-
-    const tick = (now: number) => {
-      const dt = Math.min((now - state.last) / 1000, 0.05)
-      state.last = now
-      state.time += dt
-      const time = state.time
-      // Quick to come alive, a little slower to settle, like water.
-      const goal = hoveredRef.current ? 1 : 0
-      state.level += (goal - state.level) * Math.min(1, dt * (goal ? 9 : 4))
-      const level = state.level
-
-      // The two wave trains circle in opposite senses at different speeds, so the
-      // pattern never repeats as a simple loop.
-      waveA.current?.setAttribute('dx', (Math.sin(time * 1.6) * 38).toFixed(2))
-      waveA.current?.setAttribute('dy', (Math.cos(time * 1.6) * 38).toFixed(2))
-      waveB.current?.setAttribute('dx', (Math.cos(time * 2.3) * -30).toFixed(2))
-      waveB.current?.setAttribute('dy', (Math.sin(time * 2.3) * 30).toFixed(2))
-      displacement.current?.setAttribute('scale', (level * 40).toFixed(2))
-      shine.current?.setAttribute('k3', (level * 0.32).toFixed(3))
-
-      if (!hoveredRef.current && level < 0.004) {
-        // Settled: detach the filter and sleep until the next hover.
-        state.level = 0
-        state.active = false
-        element.style.filter = ''
-        return
-      }
-      state.frame = requestAnimationFrame(tick)
-    }
-    state.frame = requestAnimationFrame(tick)
-  }, [running, hovered, target, url])
-
-  useEffect(() => () => cancelAnimationFrame(loop.current.frame), [])
-
-  const filter = (
-    <svg aria-hidden width="0" height="0" className="absolute">
-      <filter id={id} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.019" numOctaves={3} seed={7} result="noiseA" />
-        <feOffset ref={waveA} in="noiseA" dx="0" dy="0" result="waveA" />
-        <feTurbulence type="fractalNoise" baseFrequency="0.021 0.012" numOctaves={2} seed={23} result="noiseB" />
-        <feOffset ref={waveB} in="noiseB" dx="0" dy="0" result="waveB" />
-        <feComposite in="waveA" in2="waveB" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0" result="water" />
-        <feDisplacementMap
-          ref={displacement}
-          in="SourceGraphic"
-          in2="water"
-          scale="0"
-          xChannelSelector="R"
-          yChannelSelector="G"
-          result="rippled"
-        />
-        {/* Light on the water: the wave field as a bump map, lit from above-left. */}
-        <feGaussianBlur in="water" stdDeviation="1.5" result="smooth" />
-        <feSpecularLighting in="smooth" surfaceScale="5" specularConstant="0.9" specularExponent="22" lightingColor="#ffffff" result="glint">
-          <feDistantLight azimuth="235" elevation="48" />
-        </feSpecularLighting>
-        <feComposite in="glint" in2="SourceGraphic" operator="in" result="glintOnPhoto" />
-        <feComposite ref={shine} in="rippled" in2="glintOnPhoto" operator="arithmetic" k1="0" k2="1" k3="0" k4="0" />
-      </filter>
-    </svg>
-  )
-
-  return { filter }
+  return dither
 }
 
 export function PortraitViewer({
@@ -214,12 +130,12 @@ export function PortraitViewer({
   const [geometry, setGeometry] = useState<Geometry | null>(null)
   const [lifted, setLifted] = useState(false)
   const wantsOpen = useRef(false)
-  const [hovered, setHovered] = useState(false)
-  // Hover only counts once the photo has landed: it opens under the cursor that clicked
-  // the avatar, and water switched on mid-flight would cost frames on the way.
+  // The dither starts once the photo has landed: switched on mid-flight it would cost frames
+  // on the way.
   const [landed, setLanded] = useState(false)
   const portraitImage = useRef<HTMLImageElement>(null)
-  const liquid = useLiquid(Boolean(geometry) && !reduceMotion, hovered && landed, portraitImage)
+  const ditherCanvas = useRef<HTMLCanvasElement>(null)
+  const dither = useDither(landed, Boolean(reduceMotion), ditherCanvas, portraitImage)
 
   // Pointer tilt, sprung so it eases rather than tracks the cursor exactly.
   const pointerX = useMotionValue(0)
@@ -268,10 +184,10 @@ export function PortraitViewer({
     // Let go of the pointer lean so the photo straightens as it travels home.
     pointerX.set(0)
     pointerY.set(0)
-    setHovered(false)
+    dither.current?.release()
     setLanded(false)
     setGeometry(null)
-  }, [pointerX, pointerY])
+  }, [pointerX, pointerY, dither])
 
   // While open: Esc closes, Tab stays on the dialog's one control, the page underneath
   // does not scroll, and the pointer steers the tilt.
@@ -365,8 +281,8 @@ export function PortraitViewer({
                 >
                   <motion.div
                     onClick={close}
-                    onPointerEnter={() => setHovered(true)}
-                    onPointerLeave={() => setHovered(false)}
+                    onPointerMove={(event) => dither.current?.pointer(event.nativeEvent.offsetX, event.nativeEvent.offsetY)}
+                    onPointerLeave={() => dither.current?.pointer(null)}
                     className="pointer-events-auto relative h-full w-full cursor-zoom-out overflow-hidden bg-card will-change-transform"
                     style={{ transformPerspective: 1400 }}
                     initial={
@@ -392,11 +308,12 @@ export function PortraitViewer({
                       alt={name}
                       width={geometry.target.width}
                       height={geometry.target.height}
-                      // A touch larger while liquid, so displaced edges never pull in the frame's ground.
-                      className={`h-full w-full select-none object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${hovered && !reduceMotion ? 'scale-[1.04]' : 'scale-100'}`}
+                      className="h-full w-full select-none object-cover"
                       draggable={false}
                     />
-                    {!reduceMotion && liquid.filter}
+                    {/* Blank until the photo lands, then the dither; the pointer is read here,
+                        in the frame's own coordinates, so the tilt does not skew the lens. */}
+                    <canvas ref={ditherCanvas} aria-hidden className="absolute inset-0 h-full w-full" />
                     {/* The cropped avatar fades out over the first moment of travel, so the
                         circle that lifts off is the one that was on the page. */}
                     {!reduceMotion && (
@@ -404,14 +321,14 @@ export function PortraitViewer({
                         aria-hidden
                         src={avatar}
                         alt=""
-                        className="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 object-cover"
+                        className="pointer-events-none absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 object-cover"
                         style={{ width: Math.min(geometry.target.width, geometry.target.height) }}
                         initial={{ opacity: 1 }}
                         animate={{ opacity: 0, transition: { duration: 0.2, ease: EASE } }}
                         exit={{ opacity: 1, transition: { duration: 0.2, ease: CLOSE_EASE } }}
                       />
                     )}
-                    {!reduceMotion && <motion.div aria-hidden className="absolute inset-0" style={{ backgroundImage: sheen }} />}
+                    {!reduceMotion && <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: sheen }} />}
                   </motion.div>
                 </motion.div>
 
