@@ -59,7 +59,7 @@ const isMotionValueNumber = (
 }
 
 const dockVariants = cva(
-  "supports-backdrop-blur:bg-neutral-300/20 supports-backdrop-blur:dark:bg-neutral-300/10 mx-auto mt-8 flex h-[48px] w-max items-center justify-center gap-1.5 sm:gap-3 rounded-2xl border border-black/30 dark:border-white/30 p-2 backdrop-blur-lg"
+  "supports-backdrop-blur:bg-neutral-300/20 supports-backdrop-blur:dark:bg-neutral-300/10 mx-auto mt-8 flex h-[48px] w-max items-center justify-center gap-1 sm:gap-3 rounded-2xl border border-black/30 dark:border-white/30 p-2 backdrop-blur-lg"
 )
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
@@ -522,16 +522,18 @@ const NavigationDock = () => {
         iconSize={DEFAULT_SIZE}
         baseIconSize={dockSizeSpring}
       >
-        <DockIcon tooltip={t.nav.home} href={localizePath("/", locale)}>
+        <DockIcon tooltip={t.nav.home} href={localizePath("/", locale)} className={PHONE_ICON}>
           <Icons.home className="size-6" strokeWidth={1} />
         </DockIcon>
-        <DockIcon tooltip={t.nav.blogs} href={localizePath("/blogs/", locale)}>
+        <DockIcon tooltip={t.nav.blogs} href={localizePath("/blogs/", locale)} className={PHONE_ICON}>
           <Icons.blogs className="size-6" strokeWidth={1} />
         </DockIcon>
-        <DockIcon tooltip={t.nav.projects} href={localizePath("/projects/", locale)}>
+        <DockIcon tooltip={t.nav.projects} href={localizePath("/projects/", locale)} className={PHONE_ICON}>
           <Icons.projects className="size-6" strokeWidth={1} />
         </DockIcon>
+        {/* A drag handle for a mouse; on a touch screen it is only width the icons need. */}
         <DockSeparator
+          className="max-sm:hidden"
           currentSize={dockSize}
           onResizeStart={handleResizeStart}
           onResize={handleResize}
@@ -540,20 +542,20 @@ const NavigationDock = () => {
         {person.links.map((link) => {
           const social = SocialIcons[link.label]
           if (!social) return null
-          const { Mark, onPhones } = social
+          const { Mark } = social
           return (
             <DockIcon
               key={link.url}
               tooltip={link.label}
               href={link.url}
               external
-              className={onPhones ? undefined : "hidden sm:flex"}
+              className={PHONE_ICON}
             >
               <Mark className="size-5" aria-hidden />
             </DockIcon>
           )
         })}
-        <DockIcon tooltip={t.nav.email} onClick={navigateToEmail}>
+        <DockIcon tooltip={t.nav.email} onClick={navigateToEmail} className={PHONE_ICON}>
           <Icons.email className="size-6" strokeWidth={1} />
         </DockIcon>
       </Dock>
@@ -573,20 +575,22 @@ const Icons = {
 /**
  * Brand marks from svgl, keyed by the label in `person.links`. They are filled glyphs, so
  * they sit a step smaller than the 1px-stroke page icons to carry the same visual weight.
- *
- * All ten icons need about 470px, wider than a phone. Below `sm` the dock keeps only the
- * profiles marked `onPhones`, which with the tighter gap fits a 360px screen; the others are
- * still linked from the Contact and About pages.
  */
-const SocialIcons: Partial<
-  Record<string, { Mark: React.ComponentType<React.SVGProps<SVGSVGElement>>; onPhones: boolean }>
-> = {
-  GitHub: { Mark: GithubDark, onPhones: true },
-  X: { Mark: XDark, onPhones: true },
-  LinkedIn: { Mark: Linkedin, onPhones: true },
-  Peerlist: { Mark: Peerlist, onPhones: false },
-  Reddit: { Mark: Reddit, onPhones: false },
-  Instagram: { Mark: InstagramIcon, onPhones: false },
+const SocialIcons: Partial<Record<string, { Mark: React.ComponentType<React.SVGProps<SVGSVGElement>> }>> = {
+  GitHub: { Mark: GithubDark },
+  X: { Mark: XDark },
+  LinkedIn: { Mark: Linkedin },
+  Peerlist: { Mark: Peerlist },
+  Reddit: { Mark: Reddit },
+  Instagram: { Mark: InstagramIcon },
 }
+
+/**
+ * At full size the ten icons need about 470px, wider than a phone. Below `sm` each one is
+ * 28px (still above the 24px minimum touch target), which with the tighter gap and no resize
+ * handle brings the dock to about 334px, so every link fits a 360px screen. `!` because the
+ * dock sets size and padding inline for its magnification, which a touch screen never uses.
+ */
+const PHONE_ICON = "max-sm:!size-7 max-sm:!p-[5px]"
 
 export { Dock, DockIcon, DockSeparator, NavigationDock, dockVariants }
