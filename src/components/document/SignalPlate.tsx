@@ -1272,6 +1272,10 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
       gl.viewport(0, 0, width, height)
     }
 
+    /** The resolved ink and paper, cached between theme flips; see `draw`. */
+    let palette: [[number, number, number], [number, number, number]] | null = null
+    let rereadUntil = 0
+
     function draw(time: number) {
       if (!gl) return
       resize()
@@ -1295,10 +1299,11 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
         gl.uniform2f(uMarkPose, 0, 0)
       }
       gl.uniform4f(uCam, Math.cos(cam.az), Math.sin(cam.az), Math.sin(cam.elev), Math.cos(cam.elev))
-      // Every probe is read every frame rather than cached, which is what lets a theme
-      // flip take effect without any wiring between the toggle and this canvas.
-      const ink = readColour(probe!)
-      const paper = readColour(paperProbe!)
+      // Reading a probe resolves a style and reads a pixel back, which is not free at 60 fps,
+      // so the pair is cached. A theme flip clears it and, while the palette may still be
+      // transitioning, it is re-read every frame (see the theme observer below).
+      if (!palette || performance.now() < rereadUntil) palette = [readColour(probe!), readColour(paperProbe!)]
+      const [ink, paper] = palette
       const inkIsDarker = luminance(ink) < luminance(paper)
 
       gl.uniform3fv(uInk, ink)
@@ -1528,6 +1533,8 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     // Repaint on a theme flip: the ink is read from the resolved palette, and nothing else
     // would tell a paused canvas that the palette moved.
     const themeObserver = new MutationObserver(() => {
+      palette = null
+      rereadUntil = performance.now() + 800
       if (!frame) draw(elapsed)
     })
     themeObserver.observe(document.documentElement, {

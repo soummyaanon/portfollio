@@ -31,7 +31,7 @@ export function SectionHead({
           as a cell of the grid. Only the home page turns it on (see `.hatch-band`). */}
       <span aria-hidden className="hatch hatch-band">
         {/* Drawn as dots rather than hatched: densest against the rails, gone before the label. */}
-        <DitherField shape="sides" className="absolute inset-0 h-full w-full text-foreground opacity-45" />
+        <DitherField shape="sides" className="absolute inset-0 h-full w-full text-foreground" />
       </span>
       <span aria-hidden className="rule-fade-r h-px flex-1" />
 

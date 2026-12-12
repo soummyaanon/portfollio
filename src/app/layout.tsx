@@ -1,5 +1,6 @@
 import './globals.css'
 import { EdgeBlur } from '@/components/EdgeBlur'
+import { Grain } from '@/components/Grain'
 import type { Metadata, Viewport } from 'next'
 import { Figtree, Noto_Sans_Devanagari, Space_Mono } from 'next/font/google'
 import { GeistPixelCircle, GeistPixelGrid } from 'geist/font/pixel'
@@ -121,6 +122,7 @@ export default function RootLayout({
     <html lang="en" className={`${figtree.variable} ${spaceMono.variable} ${devanagari.variable} ${geistPixelGrid.variable} ${geistPixelCircle.variable}`} suppressHydrationWarning>
       <body>
         <EdgeBlur />
+        <Grain />
         {/* Hoisted into <head> by React. Declared here rather than in `metadata.alternates`
             because a child route setting `alternates.canonical` replaces the whole
             `alternates` object, which would silently drop this on every page but one.

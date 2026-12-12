@@ -111,7 +111,7 @@ function Masthead() {
               own (the rails' hatch), so the box reads as three deliberate cells. */}
           <span aria-hidden className="hatch name-hatch">
             {/* In dots, after the GitHub profile card: densest beside the portrait. */}
-            <DitherField shape="left" peak={0.85} curve={1.3} className="absolute inset-0 h-full w-full text-foreground opacity-55" />
+            <DitherField shape="left" className="absolute inset-0 h-full w-full text-foreground" />
           </span>
           <div className="elevate size-[clamp(3.25rem,5.5vw,4.5rem)] shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-border">
             <PortraitViewer
