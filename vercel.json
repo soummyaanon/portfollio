@@ -14,6 +14,16 @@
       "headers": { "Location": "https://soumyapanda.dev/$1" }
     },
     {
+      "src": "/blogs/gita_tech_blog/?",
+      "status": 308,
+      "headers": { "Location": "https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/" }
+    },
+    {
+      "src": "/blogs/gita_tech_blog(\\.md|/og\\.png)",
+      "status": 308,
+      "headers": { "Location": "https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer$1" }
+    },
+    {
       "src": "/",
       "headers": {
         "Vary": "Accept",

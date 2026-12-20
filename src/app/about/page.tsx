@@ -22,7 +22,7 @@ import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, W
  */
 
 const TITLE = `About ${person.name}`
-const DESCRIPTION = `${person.name} (${person.alternateNames.join(', ')}) is an ${person.title} from India and the founder of ${studio.name}. Work history, education, projects, writing and profiles.`
+const DESCRIPTION = `${person.name} (${person.alternateNames.join(', ')}) is an ${person.title} from India and the founder of ${studio.name}. Work history, education, projects and writing.`
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} — ${person.title}` },
@@ -56,7 +56,7 @@ export default async function AboutPage() {
   const island = projectById('agent-island')
   const cleaner = projectById('purge')
   const playbook = posts.find((post) => post.slug === 'agentic-automation-playbook')
-  const gita = posts.find((post) => post.slug === 'gita_tech_blog')
+  const gita = posts.find((post) => post.slug === 'bhagavad-gita-software-engineer')
   const link = 'underline underline-offset-4'
 
   return (

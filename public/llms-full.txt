@@ -1103,7 +1103,7 @@ Follow Me here: [https://github.com/soummyaanon](https://github.com/soummyaanon)
 Happy building! 🚀
 
 ### The Bhagavad Gita My viewpoint as a Software Engineer
-- URL: https://soumyapanda.dev/blogs/gita_tech_blog/
+- URL: https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/
 - Date: 2025-10-07
 - Tags: philosophy, technology, mindfulness, productivity, digital-life
 

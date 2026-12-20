@@ -39,7 +39,7 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [Your AI Agent Works in the Demo. Here's What Breaks in Production](https://soumyapanda.dev/blogs/ai-agents-demo-to-production/): An agent that nails the demo can still fall apart in production, and it is rarely the model's fault. Three things decide whether it survives real users: workflows, APIs, and governance. Here is why each one matters.
 - [Chat History Management: The Hidden Hard Part of Agent Apps](https://soumyapanda.dev/blogs/chat-history-is-hard/): Streaming outputs, multi-agent sessions, and title generation make chat history deceptively difficult. Here is a simple, practical guide to make it reliable.
 - [Modern React & shadcn/ui Collections: The Ultimate Curated List](https://soumyapanda.dev/blogs/modern-react-shadcn-ui-collections/): Explore a curated list of the most powerful component libraries, blocks, and registries in the React and Tailwind ecosystem, focusing on shadcn/ui compatibility.
-- [The Bhagavad Gita My viewpoint as a Software Engineer](https://soumyapanda.dev/blogs/gita_tech_blog/): In an era of endless notifications, AI disruptions, and digital burnout, a 5,000-year-old conversation on a battlefield holds surprisingly relevant answers for navigating our hyperconnected, technology-driven world.
+- [The Bhagavad Gita My viewpoint as a Software Engineer](https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/): In an era of endless notifications, AI disruptions, and digital burnout, a 5,000-year-old conversation on a battlefield holds surprisingly relevant answers for navigating our hyperconnected, technology-driven world.
 
 ## Links
 - [GitHub](https://github.com/soummyaanon)

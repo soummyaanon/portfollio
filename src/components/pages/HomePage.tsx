@@ -30,9 +30,16 @@ import { NeuralNetworkFigure } from '@/components/figures/neural/figure'
  * that picks the language; everything a page is lives here, so the two cannot drift apart.
  */
 export function homeMetadata(locale: Locale): Metadata {
-  const description = dictionary(locale).meta.homeDescription
+  const tagline = dictionary(locale).meta.homeDescription
   const path = localizePath('/', locale)
   const translated = localizedProfile(locale).person
+  // The tagline alone never said whose page this is, and a search result shows the
+  // description under a title that can be cut short. Name and role first, then his own line;
+  // the English one comes to 159 characters, just inside what a result shows.
+  const description =
+    locale === DEFAULT_LOCALE
+      ? `${person.name}, ${person.title}, founder of ${studio.name}. ${tagline}`
+      : `${person.name}: ${translated.title}, ${dictionary(locale).founderOf(studio.name)}। ${tagline}`
 
   return {
     // The layout's default title carries the English job title; a translation names its own.

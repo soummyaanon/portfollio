@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { getBlogPostBySlug, getAllBlogSlugs } from '@/lib/blogs'
+import { getAllBlogPosts, getBlogPostBySlug, getAllBlogSlugs } from '@/lib/blogs'
 import { ShareButtons } from '@/components/ShareButtons'
 import { BlogContent } from '@/components/blog-content'
 import type { Metadata } from 'next'
 import { JsonLd } from '@/components/JsonLd'
 import { BenchRails } from '@/components/document/BenchRails'
 import { absoluteUrl, blogPostingSchema, breadcrumbSchema, graph } from '@/lib/seo'
-import { person } from '@/data/profile'
+import { person, studio } from '@/data/profile'
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>
@@ -92,6 +92,18 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
       day: 'numeric'
     })
 
+    // Up to three other posts, the ones sharing the most tags first and the newest among
+    // equals. A post used to link only back to the list, so a reader, or a crawler, who
+    // landed on one had no path to the next.
+    const tags = new Set(post.tags ?? [])
+    const related = (await getAllBlogPosts())
+      .filter((other) => other.slug !== post.slug)
+      .map((other) => ({ other, shared: (other.tags ?? []).filter((tag) => tags.has(tag)).length }))
+      .sort((a, b) => b.shared - a.shared || b.other.date.localeCompare(a.other.date))
+      .slice(0, 3)
+      .map(({ other }) => other)
+    const aboutAgents = tags.has('agents')
+
     return (
       <main className="bench measure-page min-h-screen bg-background pb-[var(--space-foot)]">
         <BenchRails />
@@ -122,9 +134,13 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
 
           {/* Article header */}
           <header className="mb-12">
-            <time className="text-caption uppercase tracking-[0.16em] text-muted-foreground">
-              {formattedDate}
-            </time>
+            <p className="text-caption uppercase tracking-[0.16em] text-muted-foreground">
+              <time dateTime={post.date}>{formattedDate}</time>
+              <span aria-hidden> · </span>
+              <Link href="/about/" rel="author" className="transition-colors hover:text-foreground">
+                {person.name}
+              </Link>
+            </p>
             {/* Titles were pinned at text-lg while the rest of the site now has a display
                 scale; the post headline is the one place the reading view should be loud. */}
             <h1 className="mt-3 mb-6 font-display text-[length:clamp(1.875rem,1.3rem+1.9vw,2.75rem)] leading-[1.05] tracking-[-0.015em] text-foreground">
@@ -152,6 +168,34 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
                 </p>
                 <ShareButtons title={post.title} slug={post.slug} />
               </div>
+
+              {/* Who wrote it, and where to go from here. */}
+              <p className="border-t border-border/50 pt-6 text-body leading-[1.6] text-muted-foreground">
+                Written by{' '}
+                <Link href="/about/" className="text-foreground underline underline-offset-4">{person.name}</Link>,{' '}
+                {person.title} and founder of {studio.name}.
+                {aboutAgents ? (
+                  <>
+                    {' '}I build AI agents and automation for teams:{' '}
+                    <Link href="/hire/" className="text-foreground underline underline-offset-4">what you can hire me for</Link>.
+                  </>
+                ) : null}
+              </p>
+
+              {related.length > 0 && (
+                <nav aria-label="More writing" className="border-t border-border/50 pt-6">
+                  <h2 className="field-label tracking-[0.26em] text-muted-foreground">Keep reading</h2>
+                  <ul className="mt-4 space-y-3">
+                    {related.map((other) => (
+                      <li key={other.slug}>
+                        <Link href={`/blogs/${other.slug}/`} className="text-body text-foreground underline-offset-4 hover:underline">
+                          {other.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
 
               {/* Back link */}
               <div className="pt-4 border-t border-border/50">

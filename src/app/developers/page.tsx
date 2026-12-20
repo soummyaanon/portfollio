@@ -6,7 +6,8 @@ import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, W
 import { WEBMCP_TOOLS } from '@/lib/webmcp'
 
 const TITLE = 'For developers and agents'
-const DESCRIPTION = `What soumyapanda.dev exposes to developers and AI agents: machine-readable indexes, structured data, in-page WebMCP tools, ${person.name}'s open-source projects, and how to get in touch. There is no API and nothing needs a key.`
+// Kept under 160 characters: a search result cuts a description off there, and this one ran to 231.
+const DESCRIPTION = 'What soumyapanda.dev exposes to developers and AI agents: llms.txt, Markdown pages, structured data and in-page WebMCP tools. No API, and nothing needs a key.'
 
 export const metadata: Metadata = {
   title: TITLE,

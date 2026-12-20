@@ -20,7 +20,7 @@ import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, S
 
 const TITLE = `Hire ${person.name}`
 const SERVICE_NAME = 'AI agent development and agentic automation'
-const DESCRIPTION = `Hire ${person.name}, an AI application engineer and the founder of ${studio.name}, to build AI agents and agentic automation for your team or organisation. Remote; pricing on request.`
+const DESCRIPTION = `Hire ${person.name}, AI engineer and founder of ${studio.name}, to build AI agents and agentic automation for your team. Remote; pricing on request.`
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} — ${person.title} for AI Agents & Automation` },

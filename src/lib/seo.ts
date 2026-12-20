@@ -424,6 +424,9 @@ export function blogPostingSchema(post: BlogPostingInput): JsonLd {
     dateModified: isoDateTime(post.date),
     url,
     mainEntityOfPage: url,
+    // The card drawn for the post at build time (blogs/[slug]/og.png). Google asks for an
+    // image on an article before it will show one beside the result.
+    image: `${url}og.png`,
     author: { '@id': PERSON_ID },
     publisher: { '@id': PERSON_ID },
     isPartOf: { '@id': WEBSITE_ID },

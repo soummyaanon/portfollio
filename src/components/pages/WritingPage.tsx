@@ -25,7 +25,7 @@ export function writingMetadata(locale: Locale): Metadata {
 
   return {
     // The root layout appends the name, so the keyword-stacked title is unnecessary here.
-    title: meta.writingTitle,
+    title: meta.writingSearchTitle,
     description: meta.writingDescription,
     alternates: { canonical: path, languages: languageAlternates('/blogs/'), types: { 'text/markdown': '/blogs.md' } },
     openGraph: {
@@ -33,7 +33,7 @@ export function writingMetadata(locale: Locale): Metadata {
       ...openGraphLocale(locale),
       url: path,
       // The title template only applies to <title>, so the name is added here by hand.
-      title: `${meta.writingTitle} — ${person.name}`,
+      title: `${meta.writingSearchTitle} — ${person.name}`,
       description: meta.writingDescription,
     },
   }

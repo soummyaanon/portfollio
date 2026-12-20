@@ -9,7 +9,7 @@ import { historyClaims, profileProofs, projectProofs } from '@/data/verify'
 import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, WEBSITE_ID } from '@/lib/seo'
 
 const TITLE = 'Contact and verification'
-const DESCRIPTION = `How to reach ${person.name} (email, GitHub, LinkedIn, X) and where each claim on this site can be checked: public repositories, live products, package pages and profiles.`
+const DESCRIPTION = `How to reach ${person.name} (email, GitHub, LinkedIn, X) and where each claim on this site can be checked: repositories, live products and package pages.`
 
 export const metadata: Metadata = {
   title: TITLE,

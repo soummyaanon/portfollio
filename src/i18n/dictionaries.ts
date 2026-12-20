@@ -16,9 +16,13 @@ const en = {
     homeDescription:
       'I’m a builder making healthcare AI, agentic automation, and fully autonomous software that make life easier.',
     projectsTitle: 'Projects',
+    // The <title> only. The heading stays one word; a search result has room to say what the
+    // projects are, and a title of 29 characters was leaving that unsaid.
+    projectsSearchTitle: 'Projects: AI Agents and Developer Tools',
     projectsDescription:
       'Every project in full: an agent overlay for macOS, a debugging plugin for Claude Code, a financial intelligence platform, and the tools around them.',
     writingTitle: 'Writing',
+    writingSearchTitle: 'Writing on AI Agents and Automation',
     writingDescription:
       'Notes on building AI systems that survive contact with production — agents, workflows, and the parts that are harder than the demo suggests.',
     home: 'Home',
@@ -100,9 +104,11 @@ const hi: Dictionary = {
     homeDescription:
       'मैं हेल्थकेयर AI, एजेंटिक ऑटोमेशन और पूरी तरह ऑटोनॉमस सॉफ़्टवेयर बनाता हूँ, जो ज़िंदगी आसान बनाते हैं।',
     projectsTitle: 'प्रोजेक्ट',
+    projectsSearchTitle: 'प्रोजेक्ट: AI एजेंट और डेवलपर टूल',
     projectsDescription:
       'हर प्रोजेक्ट पूरे विस्तार से: macOS के लिए एजेंट ओवरले, Claude Code के लिए डीबगिंग प्लगइन, एक फ़ाइनेंशियल इंटेलिजेंस प्लेटफ़ॉर्म, और उनके आसपास के टूल।',
     writingTitle: 'लेखन',
+    writingSearchTitle: 'AI एजेंट और ऑटोमेशन पर लेखन',
     writingDescription:
       'ऐसे AI सिस्टम बनाने पर नोट्स जो प्रोडक्शन में टिके रहें — एजेंट, वर्कफ़्लो, और वे हिस्से जो डेमो से कहीं ज़्यादा मुश्किल निकलते हैं।',
     home: 'होम',

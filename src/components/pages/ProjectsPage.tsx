@@ -27,7 +27,7 @@ export function projectsMetadata(locale: Locale): Metadata {
   // This route once had no metadata at all — it was a client component, which cannot
   // export any — so it inherited the homepage title, description, and canonical.
   return {
-    title: meta.projectsTitle,
+    title: meta.projectsSearchTitle,
     description: meta.projectsDescription,
     alternates: { canonical: path, languages: languageAlternates('/projects/'), types: { 'text/markdown': '/projects.md' } },
     openGraph: {
@@ -35,7 +35,7 @@ export function projectsMetadata(locale: Locale): Metadata {
       ...openGraphLocale(locale),
       url: path,
       // The title template only applies to <title>, so the name is added here by hand.
-      title: `${meta.projectsTitle} — ${person.name}`,
+      title: `${meta.projectsSearchTitle} — ${person.name}`,
       description: meta.projectsDescription,
     },
   }
