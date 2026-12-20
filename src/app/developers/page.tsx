@@ -47,9 +47,10 @@ export default function DevelopersPage() {
       title={TITLE}
       lead={
         <p>
-          This is the personal site of {person.name} ({person.title}). It is a static site: there is no API, no
+          This is my personal site; I&rsquo;m {person.name}, an {person.title}. I built it to be read by agents as
+          easily as by people, so every page has a machine-readable twin. It is a static site: there is no API, no
           account, no sandbox and nothing that needs a key. Everything below is public, read-only and free to use.
-          Please cite the canonical page URL.
+          If you quote it, please cite the canonical page URL.
         </p>
       }
     >
@@ -91,7 +92,7 @@ export default function DevelopersPage() {
           <a href="https://github.com/webmachinelearning/webmcp" className="underline underline-offset-4" target="_blank" rel="noopener noreferrer">
             WebMCP
           </a>
-          , every page registers these tools with <code className="font-mono">document.modelContext.registerTool()</code>, so an
+          , every page I serve registers these tools with <code className="font-mono">document.modelContext.registerTool()</code>, so an
           agent in the browser can read the site&rsquo;s own data or move around it without scraping. Elsewhere nothing is
           registered and the page behaves normally.
         </p>
@@ -102,7 +103,7 @@ export default function DevelopersPage() {
         </ul>
       </Section>
 
-      <Section id="open-source" title="Open source">
+      <Section id="open-source" title="My open source">
         <ul className="border-t border-border">
           {github && <Row label="GitHub profile" detail={github.url.replace('https://', '')} href={github.url} external />}
           {openSource.map((project) => (
@@ -111,7 +112,7 @@ export default function DevelopersPage() {
         </ul>
       </Section>
 
-      <Section id="contact" title="Contact">
+      <Section id="contact" title="Reach me">
         <ul className="border-t border-border">
           <Row label="Email" detail={person.email} href={`mailto:${person.email}`} />
           {person.links
@@ -119,9 +120,9 @@ export default function DevelopersPage() {
             .map((link) => (
               <Row key={link.url} label={link.label} detail={link.url.replace('https://', '')} href={link.url} external />
             ))}
-          <Row label={studio.name} detail={`${studio.url.replace('https://', '')}: the studio ${person.givenName} founded and takes client work through.`} href={studio.url} external />
-          <Row label="Contact page" detail="Every way to get in touch, and where each claim on this site can be checked." href="/contact/" />
-          <Row label="Privacy" detail="What the site collects (aggregate, cookieless page analytics) and what it does not." href="/privacy/" />
+          <Row label={studio.name} detail={`${studio.url.replace('https://', '')}: the studio I founded and take client work through.`} href={studio.url} external />
+          <Row label="Contact page" detail="Every way to reach me, and where you can check each claim on this site." href="/contact/" />
+          <Row label="Privacy" detail="What I collect when you visit (aggregate page analytics) and what I do not." href="/privacy/" />
         </ul>
       </Section>
     </InfoPage>

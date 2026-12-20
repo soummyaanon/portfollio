@@ -56,7 +56,7 @@ export function projectProofs(): ProjectProof[] {
 }
 
 /** Public profiles, in the order a reader would check them. */
-export function profileProofs(): ProofLink[] {
+export function profileProofs(voice: 'first' | 'third' = 'third'): ProofLink[] {
   return [
     ...(github
       ? [
@@ -66,7 +66,7 @@ export function profileProofs(): ProofLink[] {
       : []),
     ...person.links.filter((link) => link.label !== 'GitHub').map((link) => ({ label: link.label, url: link.url })),
     ...person.elsewhere.map((link) => ({ label: link.label, url: link.url })),
-    { label: `${studio.name} (studio he founded)`, url: studio.url },
+    { label: `${studio.name} (studio ${voice === 'first' ? 'I' : 'he'} founded)`, url: studio.url },
   ]
 }
 

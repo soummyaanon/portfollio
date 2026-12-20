@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { InfoPage, Prose, Row, Rows, Section } from '@/components/InfoPage'
 import { JsonLd } from '@/components/JsonLd'
 import { availabilityNote } from '@/data/about'
-import { person, studio } from '@/data/profile'
+import { person, roles, studio } from '@/data/profile'
 import { historyClaims, profileProofs, projectProofs } from '@/data/verify'
 import { absoluteUrl, breadcrumbSchema, graph, OPEN_GRAPH_DEFAULTS, PERSON_ID, WEBSITE_ID } from '@/lib/seo'
 
@@ -35,9 +35,10 @@ export default function ContactPage() {
       title={TITLE}
       lead={
         <p>
-          The quickest way to reach {person.name} is email: <a className="underline underline-offset-4" href={`mailto:${person.email}`}>{person.email}</a>.
-          Client work goes through {studio.name}, the studio he founded. Below the contact details is a list of
-          places where what this site says can be checked independently.
+          The quickest way to reach me is email: <a className="underline underline-offset-4" href={`mailto:${person.email}`}>{person.email}</a>.
+          If it is about work, tell me the process you want automated; client work goes through {studio.name}, the
+          studio I founded. And you do not have to take my word for anything here: below the contact details is a
+          list of places where you can check what this site says.
         </p>
       }
     >
@@ -61,32 +62,32 @@ export default function ContactPage() {
         )}
       />
 
-      <Section id="contact" title="Contact">
+      <Section id="contact" title="Reach me">
         <Rows>
           <Row label="Email" detail={person.email} href={`mailto:${person.email}`} />
           {person.links.map((link) => (
             <Row key={link.url} label={link.label} detail={bare(link.url)} href={link.url} external />
           ))}
-          <Row label={studio.name} detail={`${bare(studio.url)}: client work, on request. No published rates.`} href={studio.url} external />
+          <Row label={studio.name} detail={`${bare(studio.url)}: my studio, for client work. On request; I don’t publish rates.`} href={studio.url} external />
         </Rows>
       </Section>
 
-      <Section id="working-together" title="Working together">
+      <Section id="working-together" title="Working with me">
         <Prose>
-          <p>{availabilityNote()}</p>
+          <p>{availabilityNote('first')}</p>
           <p>
-            <Link className="underline underline-offset-4" href="/hire/">What he can be hired to build</Link>.
+            <Link className="underline underline-offset-4" href="/hire/">What you can hire me to build</Link>.
           </p>
         </Prose>
       </Section>
 
-      <Section id="verify" title="Verify">
+      <Section id="verify" title="Check my claims">
         <Prose>
-          <p>Each claim on this site, and where it can be checked.</p>
+          <p>Each claim I make on this site, and where you can check it without asking me.</p>
         </Prose>
         <div className="mt-[var(--space-group)]">
           <Rows>
-            {profileProofs().map((link) => (
+            {profileProofs('first').map((link) => (
               <Row key={link.url} label={link.label} detail={bare(link.url)} href={link.url} external />
             ))}
           </Rows>
@@ -106,8 +107,8 @@ export default function ContactPage() {
       <Section id="history" title="Employment and education">
         <Prose>
           <p>
-            This site holds no web address for these organisations, so none is linked here; check them against{' '}
-            {person.name}&rsquo;s LinkedIn profile. One current employer is not named on this site at all.
+            This site holds no web address for these organisations, so I link none here; check them against my
+            LinkedIn profile.{roles.some((role) => role.withheld) ? ' I do not name my current employer on this site at all.' : ''}
           </p>
         </Prose>
         <div className="mt-[var(--space-group)]">

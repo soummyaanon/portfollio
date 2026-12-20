@@ -1,4 +1,4 @@
-import { availabilityNote, list, type FaqEntry } from './about'
+import { availabilityNote, list, type FaqEntry, type Voice } from './about'
 import { person, projects, roles, skills, studio, type Role } from './profile'
 
 /**
@@ -26,9 +26,10 @@ function role(id: string): Role {
 }
 
 /** "At Wybit: Developing agents…", or "In his current role: …" for the employer not named. */
-function fromRole(id: string): string {
+function fromRole(id: string, voice: Voice): string {
   const entry = role(id)
-  return `${entry.withheld ? 'In his current role' : `At ${entry.org}`}: ${entry.summary ?? entry.title}`
+  const current = voice === 'first' ? 'In my current role' : 'In his current role'
+  return `${entry.withheld ? current : `At ${entry.org}`}: ${entry.summary ?? entry.title}`
 }
 
 function fromProject(id: string): string {
@@ -41,52 +42,75 @@ function skill(id: string): readonly string[] {
   return skills.find((group) => group.id === id)?.items ?? []
 }
 
-export const services: readonly Service[] = [
-  {
-    id: 'agents',
-    name: 'AI agents built for your organisation',
-    detail:
-      'An agent designed around one job your team does by hand today, with the tools and data access that job needs and a human approval step wherever the work calls for one.',
-    evidence: [fromRole('wybit'), fromRole('cloudoplus')],
-  },
-  {
-    id: 'automation',
-    name: 'Agentic automation of internal processes',
-    detail:
-      'A process that crosses several systems, such as intake, triage, reporting or quality assurance, turned into automation that runs on a schedule or when something happens.',
-    evidence: [fromRole('undisclosed'), fromRole('cloudoplus')],
-  },
-  {
-    id: 'applications',
-    name: 'AI application engineering',
-    detail: `The product around the model: web applications in ${list(skill('frameworks').slice(0, 3))} and services in ${list(skill('languages').filter((item) => item !== 'JavaScript'))}, on the ${list(skill('ai'))}, with ${list(skill('data'))} behind them.`,
-    evidence: [fromRole('chatsguru')],
-  },
-  {
-    id: 'developer-tools',
-    name: 'Tooling for coding agents',
-    detail: 'Plugins, skills and desktop tools that make coding agents such as Claude Code more useful to an engineering team.',
-    evidence: [fromProject('engineering-os'), fromProject('agent-island'), fromProject('god-of-debugger')],
-  },
-]
+/** What he builds for clients. Only the evidence lines change with the voice. */
+export function servicesIn(voice: Voice): readonly Service[] {
+  return [
+    {
+      id: 'agents',
+      name: 'AI agents built for your organisation',
+      detail:
+        'An agent designed around one job your team does by hand today, with the tools and data access that job needs and a human approval step wherever the work calls for one.',
+      evidence: [fromRole('wybit', voice), fromRole('cloudoplus', voice)],
+    },
+    {
+      id: 'automation',
+      name: 'Agentic automation of internal processes',
+      detail:
+        'A process that crosses several systems, such as intake, triage, reporting or quality assurance, turned into automation that runs on a schedule or when something happens.',
+      evidence: [fromRole('undisclosed', voice), fromRole('cloudoplus', voice)],
+    },
+    {
+      id: 'applications',
+      name: 'AI application engineering',
+      detail: `The product around the model: web applications in ${list(skill('frameworks').slice(0, 3))} and services in ${list(skill('languages').filter((item) => item !== 'JavaScript'))}, on the ${list(skill('ai'))}, with ${list(skill('data'))} behind them.`,
+      evidence: [fromRole('chatsguru', voice)],
+    },
+    {
+      id: 'developer-tools',
+      name: 'Tooling for coding agents',
+      detail: 'Plugins, skills and desktop tools that make coding agents such as Claude Code more useful to an engineering team.',
+      evidence: [fromProject('engineering-os'), fromProject('agent-island'), fromProject('god-of-debugger')],
+    },
+  ]
+}
+
+/** The third-person list: the structured data and the Markdown twin read this one. */
+export const services: readonly Service[] = servicesIn('third')
 
 export const HIRE_PRICING = 'There are no published rates; pricing is on request and depends on the scope of the work.'
 
-export function hireLead(): string {
+export function hirePricing(voice: Voice = 'third'): string {
+  return voice === 'first' ? 'I don’t publish rates. Pricing is on request and depends on the scope of the work.' : HIRE_PRICING
+}
+
+export function hireLead(voice: Voice = 'third'): string {
+  if (voice === 'first') {
+    return (
+      `I’m ${person.name}, an ${person.title}, and I build AI agents and agentic automation for teams and organisations. ` +
+      `Client work goes through ${studio.name}, the studio I founded. To start, email me at ${person.email} with the process you want automated.`
+    )
+  }
   return (
     `${person.name} is an ${person.title} who builds AI agents and agentic automation for teams and organisations. ` +
     `Client work goes through ${studio.name}, the studio he founded. To start, email ${person.email} with the process you want automated.`
   )
 }
 
-export function hireFaq(): FaqEntry[] {
+/** The questions name him in both voices, as a search would; only the answers change. */
+export function hireFaq(voice: Voice = 'third'): FaqEntry[] {
+  const me = voice === 'first'
   const employers = roles.filter((entry) => !entry.withheld).map((entry) => entry.org)
   const titles = [...new Set(roles.map((entry) => entry.title))]
+  const asTitles = list(titles.map((title) => (/^[AEIOU]/.test(title) ? `an ${title}` : `a ${title}`)))
+  const builtWith = `${list([...skill('languages'), ...skill('frameworks').slice(0, 3)])} on the ${list(skill('ai'))}`
+  const studioSite = studio.url.replace('https://', '')
 
   return [
     {
       question: `Can I hire ${person.name} to build an AI agent for my company?`,
-      answer: `Yes. He builds AI agents and agentic automation for teams and organisations through ${studio.name}, the studio he founded. Email ${person.email} with the process you want automated.`,
+      answer: me
+        ? `Yes. I build AI agents and agentic automation for teams and organisations through ${studio.name}, the studio I founded. Email me at ${person.email} with the process you want automated.`
+        : `Yes. He builds AI agents and agentic automation for teams and organisations through ${studio.name}, the studio he founded. Email ${person.email} with the process you want automated.`,
     },
     {
       question: `What does ${person.givenName} build for clients?`,
@@ -94,19 +118,23 @@ export function hireFaq(): FaqEntry[] {
     },
     {
       question: `Is ${person.givenName} an AI application engineer?`,
-      answer: `Yes. He has worked as ${list(titles.map((title) => (/^[AEIOU]/.test(title) ? `an ${title}` : `a ${title}`)))} at ${list(employers)}, and builds complete AI applications with ${list([...skill('languages'), ...skill('frameworks').slice(0, 3)])} on the ${list(skill('ai'))}.`,
+      answer: me
+        ? `Yes. I’ve worked as ${asTitles} at ${list(employers)}, and I build complete AI applications with ${builtWith}.`
+        : `Yes. He has worked as ${asTitles} at ${list(employers)}, and builds complete AI applications with ${builtWith}.`,
     },
     {
       question: `Does ${person.givenName} work with teams outside India?`,
-      answer: availabilityNote(),
+      answer: availabilityNote(voice),
     },
     {
       question: 'How much does it cost?',
-      answer: HIRE_PRICING,
+      answer: hirePricing(voice),
     },
     {
       question: `What is ${studio.name}?`,
-      answer: `${studio.name} (${studio.url.replace('https://', '')}) is the studio ${person.name} founded. Client work in AI agents and automation goes through it, and it is the home of several of his open-source projects.`,
+      answer: me
+        ? `${studio.name} (${studioSite}) is the studio I founded. My client work in AI agents and automation goes through it, and it is the home of several of my open-source projects.`
+        : `${studio.name} (${studioSite}) is the studio ${person.name} founded. Client work in AI agents and automation goes through it, and it is the home of several of his open-source projects.`,
     },
   ]
 }

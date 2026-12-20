@@ -29,7 +29,15 @@ export default function PrivacyPage() {
   const url = absoluteUrl('/privacy/')
 
   return (
-    <InfoPage title={TITLE} lead={<p>Last updated {PRIVACY_UPDATED}.</p>}>
+    <InfoPage
+      title={TITLE}
+      lead={
+        <p>
+          What this site learns about you when you visit, and what I do with it, in plain words. Last updated{' '}
+          {PRIVACY_UPDATED}.
+        </p>
+      }
+    >
       <JsonLd
         json={graph(
           {
@@ -49,7 +57,7 @@ export default function PrivacyPage() {
           ]),
         )}
       />
-      {privacySections().map((section) => (
+      {privacySections('first').map((section) => (
         <Section key={section.heading} id={slug(section.heading)} title={section.heading}>
           <Prose>
             {section.paragraphs.map((paragraph) => (
