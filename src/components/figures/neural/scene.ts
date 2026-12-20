@@ -194,6 +194,17 @@ export function createNeuralScene(container: HTMLElement, options: { small: bool
     anchorAt = { x: ((v.x + 1) / 2) * cssWidth, y: ((1 - v.y) / 2) * cssHeight }
   }
 
+  // Rendering a material the driver has not seen makes three link its program there and then,
+  // on the main thread, which lands as a hitch in the scroll that brought the figure near.
+  // Asked for ahead of the first frame instead, the links run in parallel. After the
+  // environment, because the chrome's programs are built against it.
+  let compiled = false
+  let disposed = false
+  const show = () => void (compiled = !disposed)
+  void lighting.ready
+    .then(() => (disposed ? undefined : renderer.compileAsync(scene, rig.camera)))
+    .then(show, show)
+
   return {
     canvas: renderer.domElement,
     resize(width, height) {
@@ -337,11 +348,15 @@ export function createNeuralScene(container: HTMLElement, options: { small: bool
       particles.setScale(rig.pixelsPerUnit() * pixelRatio)
       particles.update(state.particles, glow)
       core.update(time, { warmth: state.core, flash: state.flash, hover: coreHover })
+      // Until the programs are built (see `compiled`), ask for another frame and draw nothing.
+      if (!compiled) return true
       renderer.render(scene, rig.camera)
       rendered = true
       return true
     },
     dispose() {
+      disposed = true
+      compiled = false
       rig.dispose()
       core.dispose()
       nodes.dispose()

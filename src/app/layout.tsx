@@ -3,7 +3,7 @@ import { EdgeBlur } from '@/components/EdgeBlur'
 import { Grain } from '@/components/Grain'
 import type { Metadata, Viewport } from 'next'
 import { Figtree, Noto_Sans_Devanagari, Space_Mono } from 'next/font/google'
-import { GeistPixelCircle, GeistPixelGrid } from 'geist/font/pixel'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 
 import { ThemeProvider } from './components/ThemeProvider'
@@ -57,9 +57,27 @@ const devanagari = Noto_Sans_Devanagari({
  * (`--font-geist-pixel-grid`) for the intro sentence. Local woff2 files inside the `geist`
  * package, so no network font request. One weight only (500); emphasis inside them comes
  * from contrast, never a synthesized bold.
+ *
+ * Declared here rather than imported from `geist/font/pixel`: that module declares all five
+ * cuts, and next/font preloads every face a module declares, so importing two of them put
+ * three unused fonts (Square, Triangle, Line: 75 KB) ahead of the page on every first visit.
+ * The fallback list is written out twice because the font loader takes literals only.
  */
-const geistPixelCircle = GeistPixelCircle
-const geistPixelGrid = GeistPixelGrid
+const geistPixelCircle = localFont({
+  src: '../../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Circle.woff2',
+  variable: '--font-geist-pixel-circle',
+  weight: '500',
+  fallback: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Roboto Mono', 'Menlo', 'Monaco', 'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', 'monospace'],
+  adjustFontFallback: false,
+})
+
+const geistPixelGrid = localFont({
+  src: '../../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Grid.woff2',
+  variable: '--font-geist-pixel-grid',
+  weight: '500',
+  fallback: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Roboto Mono', 'Menlo', 'Monaco', 'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', 'monospace'],
+  adjustFontFallback: false,
+})
 
 export const viewport: Viewport = {
   width: 'device-width',

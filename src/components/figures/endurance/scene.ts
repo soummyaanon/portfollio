@@ -24,6 +24,11 @@ import { createShip } from './ship'
 
 export interface OrbitScene {
   readonly canvas: HTMLCanvasElement
+  /**
+   * Settles once the ship's shader programs are built. They are compiled off the main thread
+   * where the browser can, so a first visit is not held up; `frame` draws nothing until then.
+   */
+  readonly ready: Promise<void>
   resize(width: number, height: number): void
   /**
    * Advances by `dt` seconds (0 holds it) with `colour` 0 … 1, how much of the film's colour
@@ -103,8 +108,17 @@ export function createOrbitScene(container: HTMLElement, options: { small: boole
   const reach = ORBIT.a * (1 + ORBIT.e)
   let spin = 0
 
+  // Rendering a material the driver has not seen makes three link its program there and then,
+  // on the main thread. Asked for ahead of the first frame instead, the link runs in parallel.
+  let compiled = false
+  const ready = renderer.compileAsync(scene, camera).then(
+    () => void (compiled = true),
+    () => void (compiled = true),
+  )
+
   return {
     canvas: renderer.domElement,
+    ready,
     resize(width, height) {
       const aspect = width / Math.max(height, 1)
       camera.left = -aspect
@@ -141,7 +155,7 @@ export function createOrbitScene(container: HTMLElement, options: { small: boole
       ship.ring.rotation.z = spin
       ship.setColour(colour)
       diskLight.color.lerpColors(white, ember, colour)
-      renderer.render(scene, camera)
+      if (compiled) renderer.render(scene, camera)
     },
     dispose() {
       ship.dispose()

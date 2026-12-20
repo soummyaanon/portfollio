@@ -73,7 +73,9 @@ export function EnduranceOrbit({ y, opacity }: { readonly y?: MotionValue<number
       function wake() {
         if (!frame && visible && !reduced) frame = requestAnimationFrame(tick)
       }
-      if (reduced) view.frame(0, 0)
+      // The still frame under reduced motion has to wait for the programs; the loop just
+      // draws nothing until they are there.
+      if (reduced) void view.ready.then(() => !cancelled && view.frame(0, 0))
       else wake()
 
       return () => {

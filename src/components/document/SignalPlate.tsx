@@ -1018,20 +1018,32 @@ const MARK_TIP_ANGLE = ((MARK_AXIS - 180) * Math.PI) / 180
 const MARK_TIP_X = Math.cos(MARK_TIP_ANGLE)
 const MARK_TIP_Y = Math.sin(MARK_TIP_ANGLE)
 
+/**
+ * Hands a shader to the driver and returns at once. Its compile status is deliberately not
+ * read here: asking for it makes the browser wait for the compile on the main thread, and
+ * this fragment shader is a ray tracer that a driver seeing it for the first time takes
+ * hundreds of milliseconds over. `whyNot` reads the logs later, and only after a failed link.
+ */
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
   if (!shader) return null
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    // Say why. A shader that fails to compile takes the canvas with it and drops the plate
-    // to its static fallback, which looks close enough to the real thing that the failure
-    // is invisible unless something prints the reason.
-    console.error('[SignalPlate] shader failed to compile\n', gl.getShaderInfoLog(shader))
-    gl.deleteShader(shader)
-    return null
-  }
   return shader
+}
+
+/**
+ * Say why. A shader that fails to compile takes the canvas with it and drops the plate to its
+ * static fallback, which looks close enough to the real thing that the failure is invisible
+ * unless something prints the reason.
+ */
+function whyNot(gl: WebGL2RenderingContext, program: WebGLProgram, shaders: readonly WebGLShader[]) {
+  for (const shader of shaders) {
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error('[SignalPlate] shader failed to compile\n', gl.getShaderInfoLog(shader))
+    }
+  }
+  console.error('[SignalPlate] program failed to link\n', gl.getProgramInfoLog(program))
 }
 
 /**
@@ -1120,466 +1132,502 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     gl.attachShader(program, vertex)
     gl.attachShader(program, fragment)
     gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error('[SignalPlate] program failed to link\n', gl.getProgramInfoLog(program))
-      setSupported(false)
-      return
-    }
-    gl.useProgram(program)
-
-    const buffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    const position = gl.getAttribLocation(program, 'position')
-    gl.enableVertexAttribArray(position)
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
-
-    const uSize = gl.getUniformLocation(program, 'uSize')
-    const uTime = gl.getUniformLocation(program, 'uTime')
-    const uInk = gl.getUniformLocation(program, 'uInk')
-    const uPulse = gl.getUniformLocation(program, 'uPulse')
-    const uOpacity = gl.getUniformLocation(program, 'uOpacity')
-    const uColour = gl.getUniformLocation(program, 'uColour')
-    const uShadow = gl.getUniformLocation(program, 'uShadow')
-    const uCam = gl.getUniformLocation(program, 'uCam')
-    const uField = gl.getUniformLocation(program, 'uField')
-    const uRs = gl.getUniformLocation(program, 'uRs')
-    const uKepler = gl.getUniformLocation(program, 'uKepler')
-    const uSeat = gl.getUniformLocation(program, 'uSeat')
-    const uRoll = gl.getUniformLocation(program, 'uRoll')
-    const uRocks = gl.getUniformLocation(program, 'uRocks')
-    const uMark = gl.getUniformLocation(program, 'uMark')
-    const uMarkPose = gl.getUniformLocation(program, 'uMarkPose')
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     /**
-     * Rocks falling in. Each is on a near-circular orbit a little out of the disk's plane,
-     * turning at Kepler's rate on the shared clock and losing ground to drag from the gas, so it
-     * spirals inward a few percent of a radius per radian. Inside the innermost stable orbit
-     * there is no circular orbit left to hold and it plunges; at the horizon it is gone and
-     * another fades in from the outer disk. Lengths in rs, as the tracer wants them.
+     * The link is not waited on. Where the browser can compile off the main thread
+     * (KHR_parallel_shader_compile, which is nearly everywhere), the plate asks once a frame
+     * whether the program is done and starts when it is, so a first visit, the only one the
+     * driver has no cached binary for, keeps scrolling and painting while the hole is built.
+     * A cached program reports done on the first ask and the plate starts in this same task.
      */
-    const ROCK_COUNT = 14
-    const rockData = new Float32Array(ROCK_COUNT * 4)
-    const rocks = Array.from({ length: ROCK_COUNT }, (_, i) => ({ r: 0, phi: 0, tilt: 0, node: 0, size: 0, age: 0, seed: i }))
-    const spawnRock = (rock: (typeof rocks)[number], anywhere: boolean) => {
-      rock.r = anywhere ? 4 + Math.random() * 10 : 11 + Math.random() * 4
-      rock.phi = Math.random() * Math.PI * 2
-      rock.tilt = (Math.random() - 0.5) * 0.5
-      rock.node = Math.random() * Math.PI * 2
-      rock.size = 0.1 + Math.random() * 0.16
-      rock.age = anywhere ? 10 : 0
-    }
-    for (const rock of rocks) spawnRock(rock, true)
+    const parallel = gl.getExtension('KHR_parallel_shader_compile')
+    let waiting = 0
+    let waited = false
+    let stop: (() => void) | undefined
 
-    function stepRocks(dt: number) {
-      rocks.forEach((rock, i) => {
-        const omega = KEPLER / (rock.r * PLATE_RS) ** 1.5
-        rock.phi += omega * dt
-        // Drag: inward at a fixed fraction of the orbital speed; past the ISCO, the plunge.
-        const drift = 0.045 * omega * rock.r + (rock.r < 3 ? 3.5 * (3 - rock.r) + 0.6 : 0)
-        rock.r -= drift * dt
-        rock.age += dt
-        if (rock.r < 1.05) spawnRock(rock, false)
-        const x = rock.r * Math.cos(rock.phi)
-        const z = rock.r * Math.sin(rock.phi)
-        const y = rock.r * Math.sin(rock.tilt) * Math.sin(rock.phi - rock.node)
-        const grow = Math.min(1, rock.age / 1.5)
-        rockData[i * 4] = x
-        rockData[i * 4 + 1] = y
-        rockData[i * 4 + 2] = z
-        rockData[i * 4 + 3] = rock.size * grow * grow
-      })
-    }
-    stepRocks(0)
-
-    let width = 0
-    let height = 0
-    let visible = true
-    let frame = 0
-    let start = performance.now()
-    let elapsed = 0
-
-    // Where the plate was last struck, and when. `at` starts far enough in the past that the
-    // strike term is already dead on the first frame — an unclicked plate has never been
-    // clicked, rather than having been clicked at the origin at time zero.
-    const pulse = { x: 0, y: 0, at: -1000 }
-
-    // Whether the pointer is over the plate, and how much of the objects' own colour shows:
-    // it eases in over about half a second rather than snapping on with the cursor.
-    let hoverTarget = 0
-    let colour = 0
-
-    // The hand: where the mouse is in the viewport and whether it is over the plate itself.
-    // The mark is what is drawn of it near the hole, with the hold it has left and its turn.
-    const hand = { x: 0, y: 0, over: false }
-    // Held, it follows the hand; taken, it has left the hand and is `fall`, a body the tracer
-    // draws, with its height in rs and its turn about the line of sight.
-    const pulled = { phase: 'idle' as 'idle' | 'held' | 'taken', hold: 1, turn: 0, appear: 1, alpha: 0 }
-    const taken = { height: 0, turn: 0, age: 0 }
-    let fall: Fall | null = null
-
-    /**
-     * The camera — two fixed angles: an azimuth around the disk's axis and an elevation above
-     * its plane, handed to the shader, which builds the basis and does the projecting.
-     *
-     * The elevation is asin(0.125) — the 7.2° the disk has always been drawn at, which is roughly
-     * where Interstellar put its own camera. That is not a coincidence to be tidied away later:
-     * it is the number the disk's projection was already built around, so the hole, its disk, the
-     * photon ring and the lens all render exactly what they rendered before any of this existed.
-     * Nothing about the subject moved. The universe was put behind it.
-     *
-     */
-    const CAM_ELEV = Math.asin(0.125)         // the framing the plate has always had
-    const cam = { az: 0, elev: CAM_ELEV }
-
-    // The canvas's geometry, cached. Everything that needs the plate's position or size reads
-    // it from here rather than from the element, because both `clientWidth` and
-    // `getBoundingClientRect()` force the browser to flush pending layout — and one of the
-    // places that wants them runs every animation frame. The ResizeObserver and a scroll
-    // listener keep this current, which is the same information for none of the cost.
-    let box = { left: 0, top: 0, width: 0, height: 0 }
-
-    function measure() {
-      const rect = canvas!.getBoundingClientRect()
-      box = { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-    }
-
-    /**
-     * The fraction of the device's resolution the plate renders at. The hole is ray-traced —
-     * hundreds of geodesic steps through a volume per pixel — which a recent laptop does at
-     * full Retina resolution without noticing and an older one or a phone cannot. So it starts
-     * at full and steps down, never back up, while frames run long; the gas is soft enough
-     * that a lower resolution costs it little.
-     */
-    let renderScale = 1
-    let lastNow = 0
-    let frameAvg = 16
-    let settleAt = 0
-    let droppedAt = -Infinity
-
-    function resize() {
+    function whenLinked() {
+      waiting = 0
       if (!gl) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2) * renderScale
-      const next = Math.max(1, Math.round(box.width * dpr))
-      const nextHeight = Math.max(1, Math.round(box.height * dpr))
-      if (next === width && nextHeight === height) return
-      width = next
-      height = nextHeight
-      canvas!.width = width
-      canvas!.height = height
-      gl.viewport(0, 0, width, height)
-    }
-
-    /** The resolved ink and paper, cached between theme flips; see `draw`. */
-    let palette: [[number, number, number], [number, number, number]] | null = null
-    let rereadUntil = 0
-
-    function draw(time: number) {
-      if (!gl) return
-      resize()
-
-      gl.uniform2f(uSize, width, height)
-      gl.uniform1f(uTime, time)
-      gl.uniform1f(uField, 1)
-      gl.uniform1f(uRs, PLATE_RS)
-      gl.uniform1f(uKepler, KEPLER)
-      gl.uniform2f(uSeat, PLATE_SEAT_X, PLATE_SEAT_Y)
-      gl.uniform1f(uRoll, PLATE_ROLL)
-      gl.uniform4fv(uRocks, rockData)
-      if (fall?.live) {
-        const at = fallPosition(fall)
-        // Dimmed by the same redshift factor the mark fades on, now against the horizon.
-        const seen = Math.min(1, taken.age / 0.12) * Math.min(1, 1.25 * Math.sqrt(Math.max(1 - 1 / fall.r, 0)))
-        gl.uniform4f(uMark, at[0], at[1], at[2], taken.height * Math.sqrt(fall.r / fall.r0))
-        gl.uniform2f(uMarkPose, taken.turn, seen)
-      } else {
-        gl.uniform4f(uMark, 0, 0, 0, 0)
-        gl.uniform2f(uMarkPose, 0, 0)
+      if (parallel && !gl.getProgramParameter(program!, parallel.COMPLETION_STATUS_KHR)) {
+        waited = true
+        waiting = requestAnimationFrame(whenLinked)
+        return
       }
-      gl.uniform4f(uCam, Math.cos(cam.az), Math.sin(cam.az), Math.sin(cam.elev), Math.cos(cam.elev))
-      // Reading a probe resolves a style and reads a pixel back, which is not free at 60 fps,
-      // so the pair is cached. A theme flip clears it and, while the palette may still be
-      // transitioning, it is re-read every frame (see the theme observer below).
-      if (!palette || performance.now() < rereadUntil) palette = [readColour(probe!), readColour(paperProbe!)]
-      const [ink, paper] = palette
-      const inkIsDarker = luminance(ink) < luminance(paper)
-
-      gl.uniform3fv(uInk, ink)
-      gl.uniform3f(uPulse, pulse.x, pulse.y, time - pulse.at)
-      gl.uniform1f(uShadow, inkIsDarker ? 1 : 0)
-      // Points, unlike the contour field this plate used to draw, cover almost none of the
-      // canvas — so the light theme is no longer the one that needs holding back. Near full
-      // strength there, and a shade under it on a dark ground where pale ink carries further.
-      gl.uniform1f(uOpacity, inkIsDarker ? 1.0 : 0.90)
-      gl.uniform1f(uColour, colour)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      if (!gl.getProgramParameter(program!, gl.LINK_STATUS)) {
+        whyNot(gl, program!, [vertex!, fragment!])
+        setSupported(false)
+        return
+      }
+      stop = begin(gl, program!, canvas!)
     }
+    whenLinked()
 
-    function loop(now: number) {
-      // A smoothed frame time decides it, and only once the page has settled: the first
-      // seconds carry hydration, shader compiles and font loads, and judging the GPU by those
-      // would cost the plate its resolution for good. Under ~35 fps, sustained, steps down;
-      // back near the display's own pace, steps back up. A 60 Hz display paces frames at
-      // 16.7 ms, comfortably inside the band, so vsync is never mistaken for strain.
-      const dt = lastNow ? now - lastNow : 0
-      lastNow = now
-      if (!settleAt) settleAt = now + 3000
-      if (dt > 0 && dt < 250) frameAvg += (dt - frameAvg) * 0.03
-      if (now > settleAt) {
-        if (frameAvg > 28 && renderScale > 0.6) {
-          renderScale = Math.max(0.6, renderScale - 0.1)
-          settleAt = now + 1500
-          droppedAt = now
-        } else if (frameAvg < 18 && renderScale < 1 && now - droppedAt > 20000) {
-          // Tried again only every twenty seconds, so a machine on the edge does not flicker
-          // between two resolutions.
-          renderScale = Math.min(1, renderScale + 0.1)
-          settleAt = now + 1500
+    function begin(gl: WebGL2RenderingContext, program: WebGLProgram, canvas: HTMLCanvasElement) {
+      gl.useProgram(program)
+
+      const buffer = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+      const position = gl.getAttribLocation(program, 'position')
+      gl.enableVertexAttribArray(position)
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
+
+      const uSize = gl.getUniformLocation(program, 'uSize')
+      const uTime = gl.getUniformLocation(program, 'uTime')
+      const uInk = gl.getUniformLocation(program, 'uInk')
+      const uPulse = gl.getUniformLocation(program, 'uPulse')
+      const uOpacity = gl.getUniformLocation(program, 'uOpacity')
+      const uColour = gl.getUniformLocation(program, 'uColour')
+      const uShadow = gl.getUniformLocation(program, 'uShadow')
+      const uCam = gl.getUniformLocation(program, 'uCam')
+      const uField = gl.getUniformLocation(program, 'uField')
+      const uRs = gl.getUniformLocation(program, 'uRs')
+      const uKepler = gl.getUniformLocation(program, 'uKepler')
+      const uSeat = gl.getUniformLocation(program, 'uSeat')
+      const uRoll = gl.getUniformLocation(program, 'uRoll')
+      const uRocks = gl.getUniformLocation(program, 'uRocks')
+      const uMark = gl.getUniformLocation(program, 'uMark')
+      const uMarkPose = gl.getUniformLocation(program, 'uMarkPose')
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const introFrom = waited && !reduceMotion.matches ? performance.now() : -1
+
+      /**
+       * Rocks falling in. Each is on a near-circular orbit a little out of the disk's plane,
+       * turning at Kepler's rate on the shared clock and losing ground to drag from the gas, so it
+       * spirals inward a few percent of a radius per radian. Inside the innermost stable orbit
+       * there is no circular orbit left to hold and it plunges; at the horizon it is gone and
+       * another fades in from the outer disk. Lengths in rs, as the tracer wants them.
+       */
+      const ROCK_COUNT = 14
+      const rockData = new Float32Array(ROCK_COUNT * 4)
+      const rocks = Array.from({ length: ROCK_COUNT }, (_, i) => ({ r: 0, phi: 0, tilt: 0, node: 0, size: 0, age: 0, seed: i }))
+      const spawnRock = (rock: (typeof rocks)[number], anywhere: boolean) => {
+        rock.r = anywhere ? 4 + Math.random() * 10 : 11 + Math.random() * 4
+        rock.phi = Math.random() * Math.PI * 2
+        rock.tilt = (Math.random() - 0.5) * 0.5
+        rock.node = Math.random() * Math.PI * 2
+        rock.size = 0.1 + Math.random() * 0.16
+        rock.age = anywhere ? 10 : 0
+      }
+      for (const rock of rocks) spawnRock(rock, true)
+
+      function stepRocks(dt: number) {
+        rocks.forEach((rock, i) => {
+          const omega = KEPLER / (rock.r * PLATE_RS) ** 1.5
+          rock.phi += omega * dt
+          // Drag: inward at a fixed fraction of the orbital speed; past the ISCO, the plunge.
+          const drift = 0.045 * omega * rock.r + (rock.r < 3 ? 3.5 * (3 - rock.r) + 0.6 : 0)
+          rock.r -= drift * dt
+          rock.age += dt
+          if (rock.r < 1.05) spawnRock(rock, false)
+          const x = rock.r * Math.cos(rock.phi)
+          const z = rock.r * Math.sin(rock.phi)
+          const y = rock.r * Math.sin(rock.tilt) * Math.sin(rock.phi - rock.node)
+          const grow = Math.min(1, rock.age / 1.5)
+          rockData[i * 4] = x
+          rockData[i * 4 + 1] = y
+          rockData[i * 4 + 2] = z
+          rockData[i * 4 + 3] = rock.size * grow * grow
+        })
+      }
+      stepRocks(0)
+
+      let width = 0
+      let height = 0
+      let visible = true
+      let frame = 0
+      let start = performance.now()
+      let elapsed = 0
+
+      // Where the plate was last struck, and when. `at` starts far enough in the past that the
+      // strike term is already dead on the first frame — an unclicked plate has never been
+      // clicked, rather than having been clicked at the origin at time zero.
+      const pulse = { x: 0, y: 0, at: -1000 }
+
+      // Whether the pointer is over the plate, and how much of the objects' own colour shows:
+      // it eases in over about half a second rather than snapping on with the cursor.
+      let hoverTarget = 0
+      let colour = 0
+
+      // The hand: where the mouse is in the viewport and whether it is over the plate itself.
+      // The mark is what is drawn of it near the hole, with the hold it has left and its turn.
+      const hand = { x: 0, y: 0, over: false }
+      // Held, it follows the hand; taken, it has left the hand and is `fall`, a body the tracer
+      // draws, with its height in rs and its turn about the line of sight.
+      const pulled = { phase: 'idle' as 'idle' | 'held' | 'taken', hold: 1, turn: 0, appear: 1, alpha: 0 }
+      const taken = { height: 0, turn: 0, age: 0 }
+      let fall: Fall | null = null
+
+      /**
+       * The camera — two fixed angles: an azimuth around the disk's axis and an elevation above
+       * its plane, handed to the shader, which builds the basis and does the projecting.
+       *
+       * The elevation is asin(0.125) — the 7.2° the disk has always been drawn at, which is roughly
+       * where Interstellar put its own camera. That is not a coincidence to be tidied away later:
+       * it is the number the disk's projection was already built around, so the hole, its disk, the
+       * photon ring and the lens all render exactly what they rendered before any of this existed.
+       * Nothing about the subject moved. The universe was put behind it.
+       *
+       */
+      const CAM_ELEV = Math.asin(0.125)         // the framing the plate has always had
+      const cam = { az: 0, elev: CAM_ELEV }
+
+      // The canvas's geometry, cached. Everything that needs the plate's position or size reads
+      // it from here rather than from the element, because both `clientWidth` and
+      // `getBoundingClientRect()` force the browser to flush pending layout — and one of the
+      // places that wants them runs every animation frame. The ResizeObserver and a scroll
+      // listener keep this current, which is the same information for none of the cost.
+      let box = { left: 0, top: 0, width: 0, height: 0 }
+
+      function measure() {
+        const rect = canvas!.getBoundingClientRect()
+        box = { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+      }
+
+      /**
+       * The fraction of the device's resolution the plate renders at. The hole is ray-traced —
+       * hundreds of geodesic steps through a volume per pixel — which a recent laptop does at
+       * full Retina resolution without noticing and an older one or a phone cannot. So it starts
+       * at full and steps down, never back up, while frames run long; the gas is soft enough
+       * that a lower resolution costs it little.
+       */
+      let renderScale = 1
+      let lastNow = 0
+      let frameAvg = 16
+      let settleAt = 0
+      let droppedAt = -Infinity
+
+      function resize() {
+        if (!gl) return
+        const dpr = Math.min(window.devicePixelRatio || 1, 2) * renderScale
+        const next = Math.max(1, Math.round(box.width * dpr))
+        const nextHeight = Math.max(1, Math.round(box.height * dpr))
+        if (next === width && nextHeight === height) return
+        width = next
+        height = nextHeight
+        canvas!.width = width
+        canvas!.height = height
+        gl.viewport(0, 0, width, height)
+      }
+
+      /** The resolved ink and paper, cached between theme flips; see `draw`. */
+      let palette: [[number, number, number], [number, number, number]] | null = null
+      let rereadUntil = 0
+
+      function draw(time: number) {
+        if (!gl) return
+        resize()
+
+        gl.uniform2f(uSize, width, height)
+        gl.uniform1f(uTime, time)
+        gl.uniform1f(uField, 1)
+        gl.uniform1f(uRs, PLATE_RS)
+        gl.uniform1f(uKepler, KEPLER)
+        gl.uniform2f(uSeat, PLATE_SEAT_X, PLATE_SEAT_Y)
+        gl.uniform1f(uRoll, PLATE_ROLL)
+        gl.uniform4fv(uRocks, rockData)
+        if (fall?.live) {
+          const at = fallPosition(fall)
+          // Dimmed by the same redshift factor the mark fades on, now against the horizon.
+          const seen = Math.min(1, taken.age / 0.12) * Math.min(1, 1.25 * Math.sqrt(Math.max(1 - 1 / fall.r, 0)))
+          gl.uniform4f(uMark, at[0], at[1], at[2], taken.height * Math.sqrt(fall.r / fall.r0))
+          gl.uniform2f(uMarkPose, taken.turn, seen)
+        } else {
+          gl.uniform4f(uMark, 0, 0, 0, 0)
+          gl.uniform2f(uMarkPose, 0, 0)
+        }
+        gl.uniform4f(uCam, Math.cos(cam.az), Math.sin(cam.az), Math.sin(cam.elev), Math.cos(cam.elev))
+        // Reading a probe resolves a style and reads a pixel back, which is not free at 60 fps,
+        // so the pair is cached. A theme flip clears it and, while the palette may still be
+        // transitioning, it is re-read every frame (see the theme observer below).
+        if (!palette || performance.now() < rereadUntil) palette = [readColour(probe!), readColour(paperProbe!)]
+        const [ink, paper] = palette
+        const inkIsDarker = luminance(ink) < luminance(paper)
+
+        gl.uniform3fv(uInk, ink)
+        gl.uniform3f(uPulse, pulse.x, pulse.y, time - pulse.at)
+        gl.uniform1f(uShadow, inkIsDarker ? 1 : 0)
+        // Points, unlike the contour field this plate used to draw, cover almost none of the
+        // canvas — so the light theme is no longer the one that needs holding back. Near full
+        // strength there, and a shade under it on a dark ground where pale ink carries further.
+        // A plate that had to wait for its program comes up over half a second instead of
+        // appearing between two frames; one that did not wait is at full strength from the first.
+        const arrival = introFrom < 0 ? 1 : Math.min(1, (performance.now() - introFrom) / 500)
+        gl.uniform1f(uOpacity, (inkIsDarker ? 1.0 : 0.90) * arrival * arrival * (3 - 2 * arrival))
+        gl.uniform1f(uColour, colour)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+
+      function loop(now: number) {
+        // A smoothed frame time decides it, and only once the page has settled: the first
+        // seconds carry hydration, shader compiles and font loads, and judging the GPU by those
+        // would cost the plate its resolution for good. Under ~35 fps, sustained, steps down;
+        // back near the display's own pace, steps back up. A 60 Hz display paces frames at
+        // 16.7 ms, comfortably inside the band, so vsync is never mistaken for strain.
+        const dt = lastNow ? now - lastNow : 0
+        lastNow = now
+        if (!settleAt) settleAt = now + 3000
+        if (dt > 0 && dt < 250) frameAvg += (dt - frameAvg) * 0.03
+        if (now > settleAt) {
+          if (frameAvg > 28 && renderScale > 0.6) {
+            renderScale = Math.max(0.6, renderScale - 0.1)
+            settleAt = now + 1500
+            droppedAt = now
+          } else if (frameAvg < 18 && renderScale < 1 && now - droppedAt > 20000) {
+            // Tried again only every twenty seconds, so a machine on the edge does not flicker
+            // between two resolutions.
+            renderScale = Math.min(1, renderScale + 0.1)
+            settleAt = now + 1500
+          }
+        }
+        const nextElapsed = (now - start) / 1000
+        const step = Math.min(Math.max(nextElapsed - elapsed, 0), 0.1)
+        stepRocks(step)
+        elapsed = nextElapsed
+        colour += (hoverTarget - colour) * 0.06
+        pullCursor(step)
+        draw(elapsed)
+        frame = requestAnimationFrame(loop)
+      }
+
+      function play() {
+        if (frame || reduceMotion.matches) return
+        start = performance.now() - elapsed * 1000
+        frame = requestAnimationFrame(loop)
+      }
+
+      function pause() {
+        lastNow = 0
+        releaseCursor()
+        fall = null
+        if (!frame) return
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+
+      /** Viewport pixels to plate space — the shader's coordinates, y up, origin at the hole. */
+      function toPlateSpace(event: PointerEvent) {
+        if (box.height === 0) return null
+        const x = (event.clientX - box.left) / box.width
+        const y = 1 - (event.clientY - box.top) / box.height
+        return { x, y, px: (x - 0.5) * (box.width / box.height) * 2, py: (y - 0.5) * 2 }
+      }
+
+      /** Whether the pointer is over the plate: hovered, the objects take their own colours. */
+      function onPointerMove(event: PointerEvent) {
+        if (!visible || reduceMotion.matches) return
+        const at = toPlateSpace(event)
+        if (!at) return
+        hoverTarget = at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1 ? 1 : 0
+        // Only a mouse has a cursor to pull, and only while nothing else is under it: a control
+        // laid over the plate keeps its own cursor.
+        hand.x = event.clientX
+        hand.y = event.clientY
+        hand.over = event.pointerType === 'mouse' && event.target === canvas
+      }
+
+      function onPointerGone() {
+        hand.over = false
+      }
+
+      /** Hand the cursor back: the native one shows again and the mark is not drawn. */
+      function releaseCursor() {
+        if (pulled.phase === 'idle') return
+        pulled.phase = 'idle'
+        canvas!.style.cursor = ''
+        const mark = markRef.current
+        if (mark) mark.style.opacity = '0'
+      }
+
+      /**
+       * The hole's pull on the cursor, once a frame. Within reach the native cursor is hidden
+       * and the mark is drawn in its place: nearer the hole than the hand, turned to point at
+       * it and stretched along the line of fall. The hold eases toward its value, so a hand
+       * that crosses quickly is barely caught and one that lingers loses its cursor.
+       *
+       * At six rs the hole takes it. From there it is not the hand's any more: it is a body in
+       * the tracer, going round with the disk and falling in as the rocks do, and the hand has
+       * no cursor until that one is gone and the hand has backed off.
+       */
+      function pullCursor(dt: number) {
+        if (fall?.live) {
+          taken.turn -= 0.5 * fallRate(fall.r) * dt
+          taken.age += dt
+          stepFall(fall, dt)
+        }
+        const mark = markRef.current
+        const half = box.height / 2
+        if (!mark || !hand.over || half === 0 || fade.get() < 0.5) return releaseCursor()
+        const holeX = box.left + box.width / 2 + PLATE_SEAT_X * half
+        const holeY = box.top + half - PLATE_SEAT_Y * half
+        const dx = hand.x - holeX
+        const dy = hand.y - holeY
+        const px = Math.hypot(dx, dy)
+        const distance = px / half
+        const pull = cursorPull(distance)
+        if (!pull) return releaseCursor()
+
+        if (pulled.phase === 'idle') {
+          pulled.phase = 'held'
+          pulled.hold = 1
+          pulled.turn = 0
+          pulled.appear = 1
+          canvas!.style.cursor = 'none'
+        }
+        if (pulled.phase === 'taken') {
+          pulled.alpha *= 0.6
+          mark.style.opacity = pulled.alpha.toFixed(3)
+          if (fall?.live || distance < CURSOR_REFORM) return
+          pulled.phase = 'held'
+          pulled.hold = pull.hold
+          pulled.turn = 0
+          pulled.appear = 0
+        }
+
+        pulled.hold += (pull.hold - pulled.hold) * 0.16
+        pulled.appear = Math.min(1, pulled.appear + dt / 0.3)
+        const r = markRadius(distance, pulled.hold)
+        const depth = Math.sqrt(Math.max(1 - pulled.hold, 0))
+        const ux = px > 1e-3 ? dx / px : 0
+        const uy = px > 1e-3 ? dy / px : -1
+
+        // The arrow's tip leads. At rest it points up and to the left, as the native cursor
+        // does; the deeper it is, the more of its heading is the direction of the hole.
+        const lean = depth * depth
+        const headX = MARK_TIP_X * (1 - lean) - ux * lean
+        const headY = MARK_TIP_Y * (1 - lean) - uy * lean
+        const turn = Math.atan2(headY, headX) - MARK_TIP_ANGLE
+        pulled.turn += Math.atan2(Math.sin(turn - pulled.turn), Math.cos(turn - pulled.turn)) * 0.25
+
+        const tipX = ux * r * half
+        const tipY = uy * r * half
+        const along = 1 + 1.4 * lean
+        const across = 1 - 0.45 * lean
+        mark.style.transform =
+          `translate(${(holeX + tipX - box.left).toFixed(2)}px, ${(holeY + tipY - box.top).toFixed(2)}px) ` +
+          `rotate(${pulled.turn.toFixed(4)}rad) ` +
+          `rotate(${MARK_AXIS}deg) scale(${along.toFixed(3)}, ${across.toFixed(3)}) rotate(${-MARK_AXIS}deg)`
+        pulled.alpha = (r > CURSOR_CAPTURE ? markAlpha(r) : 0) * pulled.appear
+        mark.style.opacity = pulled.alpha.toFixed(3)
+        mark.style.filter = depth > 0.05 ? `blur(${(depth * 1.2).toFixed(2)}px)` : 'none'
+
+        if (r > CURSOR_TAKEN || fall?.live) return
+        // Taken. The body starts at the arrow's centre, on the plane through the hole that
+        // faces the observer, in the tracer's frame: plate offset turned by the camera's roll,
+        // in rs. An object beside the hole is seen half an rs further out than it is (the ray
+        // has had half its deflection by then), so it starts that much further in.
+        const ct = Math.cos(pulled.turn)
+        const st = Math.sin(pulled.turn)
+        const relX = (tipX + ct * MARK_CENTRE_X - st * MARK_CENTRE_Y) / half
+        const relY = -(tipY + st * MARK_CENTRE_X + ct * MARK_CENTRE_Y) / half
+        const cr = Math.cos(PLATE_ROLL)
+        const sr = Math.sin(PLATE_ROLL)
+        const bx = (cr * relX + sr * relY) / PLATE_RS
+        const by = (-sr * relX + cr * relY) / PLATE_RS
+        const seenAt = Math.hypot(bx, by)
+        const k = Math.max(seenAt - 0.5, 1.2) / seenAt
+        fall = launchFall([bx * k, Math.cos(cam.elev) * by * k, Math.sin(cam.elev) * by * k])
+        taken.height = MARK_HEIGHT / half / PLATE_RS
+        taken.turn = -pulled.turn - PLATE_ROLL
+        taken.age = 0
+        pulled.phase = 'taken'
+      }
+
+      /**
+       * Strike the plate. A click opens a ranging circle from where it landed — the one thing
+       * on this canvas that happens because you asked for it rather than on its own schedule.
+       *
+       * Bound to the canvas, not the window, so it answers the plate and nothing else; and the
+       * listener is not there at all under reduced motion, where the shader is a still frame and
+       * a click would have nowhere to go. Decoration stays out of the tab order, so this is
+       * deliberately pointer-only — nothing is behind it that a keyboard user would be missing.
+       */
+      function onPointerDown(event: PointerEvent) {
+        if (reduceMotion.matches) return
+        const at = toPlateSpace(event)
+        if (!at) return
+        pulse.x = at.px
+        pulse.y = at.py
+        pulse.at = elapsed
+        // A strike while the canvas is paused off-screen would otherwise sit unrendered and
+        // then appear mid-life when the plate scrolls back in.
+        if (!frame) draw(elapsed)
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry?.isIntersecting ?? false
+          if (visible) play()
+          else pause()
+        },
+        { rootMargin: '96px' },
+      )
+      observer.observe(canvas)
+
+      const resizeObserver = new ResizeObserver(() => {
+        measure()
+        resize()
+        if (!frame) draw(elapsed)
+      })
+      resizeObserver.observe(canvas)
+
+      // Repaint on a theme flip: the ink is read from the resolved palette, and nothing else
+      // would tell a paused canvas that the palette moved.
+      const themeObserver = new MutationObserver(() => {
+        palette = null
+        rereadUntil = performance.now() + 800
+        if (!frame) draw(elapsed)
+      })
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+      })
+
+      function onMotionPreferenceChange() {
+        if (reduceMotion.matches) {
+          pause()
+          draw(0)
+        } else if (visible) {
+          play()
         }
       }
-      const nextElapsed = (now - start) / 1000
-      const step = Math.min(Math.max(nextElapsed - elapsed, 0), 0.1)
-      stepRocks(step)
-      elapsed = nextElapsed
-      colour += (hoverTarget - colour) * 0.06
-      pullCursor(step)
-      draw(elapsed)
-      frame = requestAnimationFrame(loop)
-    }
 
-    function play() {
-      if (frame || reduceMotion.matches) return
-      start = performance.now() - elapsed * 1000
-      frame = requestAnimationFrame(loop)
-    }
+      // Scrolling changes where the plate is without changing its size, which no ResizeObserver
+      // reports. One passive read per scroll event keeps the cached box honest for the strike.
+      window.addEventListener('scroll', measure, { passive: true })
+      window.addEventListener('resize', measure, { passive: true })
+      window.addEventListener('pointermove', onPointerMove, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onPointerGone)
+      canvas.addEventListener('pointerdown', onPointerDown, { passive: true })
+      reduceMotion.addEventListener('change', onMotionPreferenceChange)
 
-    function pause() {
-      lastNow = 0
-      releaseCursor()
-      fall = null
-      if (!frame) return
-      cancelAnimationFrame(frame)
-      frame = 0
-    }
-
-    /** Viewport pixels to plate space — the shader's coordinates, y up, origin at the hole. */
-    function toPlateSpace(event: PointerEvent) {
-      if (box.height === 0) return null
-      const x = (event.clientX - box.left) / box.width
-      const y = 1 - (event.clientY - box.top) / box.height
-      return { x, y, px: (x - 0.5) * (box.width / box.height) * 2, py: (y - 0.5) * 2 }
-    }
-
-    /** Whether the pointer is over the plate: hovered, the objects take their own colours. */
-    function onPointerMove(event: PointerEvent) {
-      if (!visible || reduceMotion.matches) return
-      const at = toPlateSpace(event)
-      if (!at) return
-      hoverTarget = at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1 ? 1 : 0
-      // Only a mouse has a cursor to pull, and only while nothing else is under it: a control
-      // laid over the plate keeps its own cursor.
-      hand.x = event.clientX
-      hand.y = event.clientY
-      hand.over = event.pointerType === 'mouse' && event.target === canvas
-    }
-
-    function onPointerGone() {
-      hand.over = false
-    }
-
-    /** Hand the cursor back: the native one shows again and the mark is not drawn. */
-    function releaseCursor() {
-      if (pulled.phase === 'idle') return
-      pulled.phase = 'idle'
-      canvas!.style.cursor = ''
-      const mark = markRef.current
-      if (mark) mark.style.opacity = '0'
-    }
-
-    /**
-     * The hole's pull on the cursor, once a frame. Within reach the native cursor is hidden
-     * and the mark is drawn in its place: nearer the hole than the hand, turned to point at
-     * it and stretched along the line of fall. The hold eases toward its value, so a hand
-     * that crosses quickly is barely caught and one that lingers loses its cursor.
-     *
-     * At six rs the hole takes it. From there it is not the hand's any more: it is a body in
-     * the tracer, going round with the disk and falling in as the rocks do, and the hand has
-     * no cursor until that one is gone and the hand has backed off.
-     */
-    function pullCursor(dt: number) {
-      if (fall?.live) {
-        taken.turn -= 0.5 * fallRate(fall.r) * dt
-        taken.age += dt
-        stepFall(fall, dt)
-      }
-      const mark = markRef.current
-      const half = box.height / 2
-      if (!mark || !hand.over || half === 0 || fade.get() < 0.5) return releaseCursor()
-      const holeX = box.left + box.width / 2 + PLATE_SEAT_X * half
-      const holeY = box.top + half - PLATE_SEAT_Y * half
-      const dx = hand.x - holeX
-      const dy = hand.y - holeY
-      const px = Math.hypot(dx, dy)
-      const distance = px / half
-      const pull = cursorPull(distance)
-      if (!pull) return releaseCursor()
-
-      if (pulled.phase === 'idle') {
-        pulled.phase = 'held'
-        pulled.hold = 1
-        pulled.turn = 0
-        pulled.appear = 1
-        canvas!.style.cursor = 'none'
-      }
-      if (pulled.phase === 'taken') {
-        pulled.alpha *= 0.6
-        mark.style.opacity = pulled.alpha.toFixed(3)
-        if (fall?.live || distance < CURSOR_REFORM) return
-        pulled.phase = 'held'
-        pulled.hold = pull.hold
-        pulled.turn = 0
-        pulled.appear = 0
-      }
-
-      pulled.hold += (pull.hold - pulled.hold) * 0.16
-      pulled.appear = Math.min(1, pulled.appear + dt / 0.3)
-      const r = markRadius(distance, pulled.hold)
-      const depth = Math.sqrt(Math.max(1 - pulled.hold, 0))
-      const ux = px > 1e-3 ? dx / px : 0
-      const uy = px > 1e-3 ? dy / px : -1
-
-      // The arrow's tip leads. At rest it points up and to the left, as the native cursor
-      // does; the deeper it is, the more of its heading is the direction of the hole.
-      const lean = depth * depth
-      const headX = MARK_TIP_X * (1 - lean) - ux * lean
-      const headY = MARK_TIP_Y * (1 - lean) - uy * lean
-      const turn = Math.atan2(headY, headX) - MARK_TIP_ANGLE
-      pulled.turn += Math.atan2(Math.sin(turn - pulled.turn), Math.cos(turn - pulled.turn)) * 0.25
-
-      const tipX = ux * r * half
-      const tipY = uy * r * half
-      const along = 1 + 1.4 * lean
-      const across = 1 - 0.45 * lean
-      mark.style.transform =
-        `translate(${(holeX + tipX - box.left).toFixed(2)}px, ${(holeY + tipY - box.top).toFixed(2)}px) ` +
-        `rotate(${pulled.turn.toFixed(4)}rad) ` +
-        `rotate(${MARK_AXIS}deg) scale(${along.toFixed(3)}, ${across.toFixed(3)}) rotate(${-MARK_AXIS}deg)`
-      pulled.alpha = (r > CURSOR_CAPTURE ? markAlpha(r) : 0) * pulled.appear
-      mark.style.opacity = pulled.alpha.toFixed(3)
-      mark.style.filter = depth > 0.05 ? `blur(${(depth * 1.2).toFixed(2)}px)` : 'none'
-
-      if (r > CURSOR_TAKEN || fall?.live) return
-      // Taken. The body starts at the arrow's centre, on the plane through the hole that
-      // faces the observer, in the tracer's frame: plate offset turned by the camera's roll,
-      // in rs. An object beside the hole is seen half an rs further out than it is (the ray
-      // has had half its deflection by then), so it starts that much further in.
-      const ct = Math.cos(pulled.turn)
-      const st = Math.sin(pulled.turn)
-      const relX = (tipX + ct * MARK_CENTRE_X - st * MARK_CENTRE_Y) / half
-      const relY = -(tipY + st * MARK_CENTRE_X + ct * MARK_CENTRE_Y) / half
-      const cr = Math.cos(PLATE_ROLL)
-      const sr = Math.sin(PLATE_ROLL)
-      const bx = (cr * relX + sr * relY) / PLATE_RS
-      const by = (-sr * relX + cr * relY) / PLATE_RS
-      const seenAt = Math.hypot(bx, by)
-      const k = Math.max(seenAt - 0.5, 1.2) / seenAt
-      fall = launchFall([bx * k, Math.cos(cam.elev) * by * k, Math.sin(cam.elev) * by * k])
-      taken.height = MARK_HEIGHT / half / PLATE_RS
-      taken.turn = -pulled.turn - PLATE_ROLL
-      taken.age = 0
-      pulled.phase = 'taken'
-    }
-
-    /**
-     * Strike the plate. A click opens a ranging circle from where it landed — the one thing
-     * on this canvas that happens because you asked for it rather than on its own schedule.
-     *
-     * Bound to the canvas, not the window, so it answers the plate and nothing else; and the
-     * listener is not there at all under reduced motion, where the shader is a still frame and
-     * a click would have nowhere to go. Decoration stays out of the tab order, so this is
-     * deliberately pointer-only — nothing is behind it that a keyboard user would be missing.
-     */
-    function onPointerDown(event: PointerEvent) {
-      if (reduceMotion.matches) return
-      const at = toPlateSpace(event)
-      if (!at) return
-      pulse.x = at.px
-      pulse.y = at.py
-      pulse.at = elapsed
-      // A strike while the canvas is paused off-screen would otherwise sit unrendered and
-      // then appear mid-life when the plate scrolls back in.
-      if (!frame) draw(elapsed)
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry?.isIntersecting ?? false
-        if (visible) play()
-        else pause()
-      },
-      { rootMargin: '96px' },
-    )
-    observer.observe(canvas)
-
-    const resizeObserver = new ResizeObserver(() => {
       measure()
       resize()
-      if (!frame) draw(elapsed)
-    })
-    resizeObserver.observe(canvas)
+      draw(0)
+      if (!reduceMotion.matches) play()
 
-    // Repaint on a theme flip: the ink is read from the resolved palette, and nothing else
-    // would tell a paused canvas that the palette moved.
-    const themeObserver = new MutationObserver(() => {
-      palette = null
-      rereadUntil = performance.now() + 800
-      if (!frame) draw(elapsed)
-    })
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'style'],
-    })
-
-    function onMotionPreferenceChange() {
-      if (reduceMotion.matches) {
+      return () => {
         pause()
-        draw(0)
-      } else if (visible) {
-        play()
+        observer.disconnect()
+        resizeObserver.disconnect()
+        themeObserver.disconnect()
+        window.removeEventListener('scroll', measure)
+        window.removeEventListener('resize', measure)
+        window.removeEventListener('pointermove', onPointerMove)
+        document.documentElement.removeEventListener('pointerleave', onPointerGone)
+        canvas.removeEventListener('pointerdown', onPointerDown)
+        reduceMotion.removeEventListener('change', onMotionPreferenceChange)
+        gl.deleteBuffer(buffer)
       }
     }
 
-    // Scrolling changes where the plate is without changing its size, which no ResizeObserver
-    // reports. One passive read per scroll event keeps the cached box honest for the strike.
-    window.addEventListener('scroll', measure, { passive: true })
-    window.addEventListener('resize', measure, { passive: true })
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    document.documentElement.addEventListener('pointerleave', onPointerGone)
-    canvas.addEventListener('pointerdown', onPointerDown, { passive: true })
-    reduceMotion.addEventListener('change', onMotionPreferenceChange)
-
-    measure()
-    resize()
-    draw(0)
-    if (!reduceMotion.matches) play()
-
     return () => {
-      pause()
-      observer.disconnect()
-      resizeObserver.disconnect()
-      themeObserver.disconnect()
-      window.removeEventListener('scroll', measure)
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('pointermove', onPointerMove)
-      document.documentElement.removeEventListener('pointerleave', onPointerGone)
-      canvas.removeEventListener('pointerdown', onPointerDown)
-      reduceMotion.removeEventListener('change', onMotionPreferenceChange)
+      cancelAnimationFrame(waiting)
+      stop?.()
       gl.deleteProgram(program)
       gl.deleteShader(vertex)
       gl.deleteShader(fragment)
-      gl.deleteBuffer(buffer)
       // Hand the context back now instead of waiting on garbage collection: a browser keeps
       // only a few alive per page, and every return to the homepage would otherwise add one.
       // Only once the canvas has really left the page, so an effect re-run keeps its context.

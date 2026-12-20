@@ -7,7 +7,7 @@
  * The order of the list is the order on the site, and `featured` picks the homepage cards.
  */
 
-import { z } from 'zod'
+import * as z from 'zod'
 
 import raw from '../../content/projects.json'
 

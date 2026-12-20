@@ -4,7 +4,7 @@
  * fails the build with a readable message instead of shipping a broken image.
  */
 
-import { z } from 'zod'
+import * as z from 'zod'
 
 import raw from '../../content/profile.json'
 
