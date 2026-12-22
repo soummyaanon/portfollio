@@ -273,7 +273,7 @@ function RoleRow({ role }: { readonly role: Role }) {
           </p>
         )}
         {role.stack && role.stack.length > 0 && (
-          <p className="mt-[var(--space-hairline)] text-caption text-muted-foreground/70">
+          <p className="mt-[var(--space-hairline)] text-caption text-muted-foreground/90">
             {role.stack.join(' · ')}
           </p>
         )}
@@ -343,7 +343,7 @@ function Education() {
                 {entry.from.slice(0, 4)} — {entry.until.slice(0, 4)}
               </p>
             </div>
-            <p className={`mt-1.5 text-caption font-light text-muted-foreground/70 ${entry.logo ? 'pl-[calc(1.375rem+0.75rem)]' : ''}`}>
+            <p className={`mt-1.5 text-caption font-light text-muted-foreground/90 ${entry.logo ? 'pl-[calc(1.375rem+0.75rem)]' : ''}`}>
               {entry.focus.join(' · ')}
             </p>
           </li>
@@ -411,7 +411,7 @@ function ProjectCard({
           {[0, 1, 2].map((dot) => (
             <span key={dot} aria-hidden className="size-1.5 rounded-full bg-border transition-colors group-hover:bg-muted-foreground/60" />
           ))}
-          <span className="field-label ml-2 min-w-0 truncate tracking-[0.06em] normal-case text-muted-foreground/80">
+          <span className="field-label ml-2 min-w-0 truncate tracking-[0.06em] normal-case text-muted-foreground/90">
             {hostOf(project.url)}
           </span>
           <ArrowUpRight
@@ -442,7 +442,7 @@ function ProjectCard({
 
         <span className="flex flex-1 flex-col p-[clamp(0.875rem,2vw,1.25rem)]">
           <span className="flex items-baseline gap-3">
-            <span className="field-label text-muted-foreground/70 transition-colors duration-300 group-hover:text-glow group-focus-visible:text-glow">
+            <span className="field-label text-muted-foreground/90 transition-colors duration-300 group-hover:text-glow group-focus-visible:text-glow">
               {pad(index + 1)}
             </span>
             <span className="min-w-0 font-pixel text-title leading-[1.1] text-foreground">
@@ -455,7 +455,7 @@ function ProjectCard({
           <span className="mt-1.5 block pl-[calc(1.5ch+0.75rem)] text-fine text-muted-foreground">
             <Fact id={`project.${project.id}.tagline`}>{project.tagline}</Fact>
           </span>
-          <span className="mt-[var(--space-tight)] block pl-[calc(1.5ch+0.75rem)] text-caption leading-[1.55] text-muted-foreground/75 line-clamp-3">
+          <span className="mt-[var(--space-tight)] block pl-[calc(1.5ch+0.75rem)] text-caption leading-[1.55] text-muted-foreground/90 line-clamp-3">
             {project.summary}
           </span>
         </span>

@@ -1,5 +1,6 @@
 import './globals.css'
 import { EdgeBlur } from '@/components/EdgeBlur'
+import { GpuEffects } from '@/components/GpuEffects'
 import { Grain } from '@/components/Grain'
 import type { Metadata, Viewport } from 'next'
 import { Figtree, Noto_Sans_Devanagari, Space_Mono } from 'next/font/google'
@@ -141,6 +142,7 @@ export default function RootLayout({
       <body>
         <EdgeBlur />
         <Grain />
+        <GpuEffects />
         {/* Hoisted into <head> by React. Declared here rather than in `metadata.alternates`
             because a child route setting `alternates.canonical` replaces the whole
             `alternates` object, which would silently drop this on every page but one.

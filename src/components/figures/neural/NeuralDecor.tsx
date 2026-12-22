@@ -2,6 +2,8 @@
 
 import * as React from 'react'
 
+import { hasGpu } from '@/lib/webgl'
+
 import './neural.css'
 
 /**
@@ -13,7 +15,7 @@ import './neural.css'
  * guided tour is still in `NeuralNetwork.tsx`.
  *
  * Three.js and the scene load only when the decoration comes within a screen of the viewport.
- * If WebGL is off, the space simply stays empty.
+ * Without WebGL or a GPU to draw it, the space simply stays empty.
  */
 export function NeuralDecor() {
   const host = React.useRef<HTMLDivElement>(null)
@@ -28,8 +30,10 @@ export function NeuralDecor() {
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
         near.disconnect()
-        import('./scene')
-          .then(({ createNeuralScene }) => {
+        hasGpu()
+          .then(async (gpu) => {
+            if (!gpu || cancelled) return
+            const { createNeuralScene } = await import('./scene')
             if (!cancelled) cleanup = mount(createNeuralScene, node)
           })
           .catch((error) => console.warn('3D network unavailable:', error))

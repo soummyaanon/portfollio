@@ -51,7 +51,7 @@ function RecordBlock({
         <h3 className="font-mono text-caption uppercase tracking-[0.18em] text-foreground">
           {kind}
         </h3>
-        <span className="font-mono text-caption text-muted-foreground/70">{id}</span>
+        <span className="font-mono text-caption text-muted-foreground/90">{id}</span>
       </header>
       <dl>{children}</dl>
     </section>

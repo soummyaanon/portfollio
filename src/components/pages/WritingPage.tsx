@@ -130,7 +130,7 @@ export async function WritingPage({ locale }: { readonly locale: Locale }) {
                       {post.excerpt}
                     </span>
                     {post.tags && post.tags.length > 0 && (
-                      <span className="mt-[var(--space-tight)] block text-caption text-muted-foreground/70">
+                      <span className="mt-[var(--space-tight)] block text-caption text-muted-foreground/90">
                         {post.tags.join(' · ')}
                       </span>
                     )}

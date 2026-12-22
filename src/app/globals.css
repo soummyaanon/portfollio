@@ -1328,6 +1328,24 @@ body {
   }
 }
 
+/*
+ * The hero's still (SignalPlate): one frame of the live plate, hole and ship, on transparency.
+ * Sized by height and centred because the live plate is framed by its height too, so the hole
+ * sits in the same place at any width. On paper it is the negative, as the live one is. Only the
+ * theme in use is downloaded. It leaves over the half second the live plate takes to come up.
+ */
+.plate-still {
+  background: url('/plate-dark.webp') center / auto 100% no-repeat;
+  transition: opacity 500ms ease, visibility 0s 500ms;
+}
+.plate-still[data-gone] {
+  opacity: 0;
+  visibility: hidden;
+}
+html:not(.dark) .plate-still {
+  background-image: url('/plate-light.webp');
+}
+
 /* ── Progressive blur at the screen's edges ────────────────────────────────────────────────
    Content does not cut off at the top and bottom of the screen: it goes out of focus on the
    way out, a little at first and fully at the very edge. One backdrop blur cannot ramp, so
@@ -1352,10 +1370,13 @@ body {
   mask-image: linear-gradient(var(--edge), transparent var(--from), black var(--to));
 }
 
-.edge-blur > i:nth-child(1) { backdrop-filter: blur(0.5px); --from: 0%; --to: 30%; }
-.edge-blur > i:nth-child(2) { backdrop-filter: blur(1px); --from: 20%; --to: 55%; }
-.edge-blur > i:nth-child(3) { backdrop-filter: blur(2px); --from: 45%; --to: 80%; }
-.edge-blur > i:nth-child(4) { backdrop-filter: blur(4px); --from: 70%; --to: 100%; }
+.edge-blur > i:nth-child(1) { --blur: 0.5px; --from: 0%; --to: 30%; }
+.edge-blur > i:nth-child(2) { --blur: 1px; --from: 20%; --to: 55%; }
+.edge-blur > i:nth-child(3) { --blur: 2px; --from: 45%; --to: 80%; }
+.edge-blur > i:nth-child(4) { --blur: 4px; --from: 70%; --to: 100%; }
+
+/* Eight stacked backdrop blurs: only where a GPU composites them (GpuEffects.tsx). */
+html[data-gpu] .edge-blur > i { backdrop-filter: blur(var(--blur)); }
 
 @media (forced-colors: active) {
   .edge-blur { display: none; }
@@ -1381,8 +1402,10 @@ body {
   background-size: 256px 256px;
   will-change: transform;
   backface-visibility: hidden;
-  animation: grain 0.5s steps(1, end) infinite;
 }
+
+/* It moves only where a GPU composites it (GpuEffects.tsx); elsewhere the texture holds still. */
+html[data-gpu] .grain { animation: grain 0.5s steps(1, end) infinite; }
 
 /* Dark paper wants a stronger speckle to read at all. */
 .dark .grain { --grain-alpha: 0.1; }
@@ -1402,7 +1425,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain { animation: none; }
+  html[data-gpu] .grain { animation: none; }
 }
 
 @media print, (forced-colors: active) {

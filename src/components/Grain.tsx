@@ -5,7 +5,7 @@
  * decoded once. The layer is the viewport plus one tile, and it jumps by whole pixels to ten
  * unrelated offsets every half second: 20 frames a second of fresh-looking grain, run by the
  * compositor without waking the main thread. Whole-pixel jumps keep it sharp. Under reduced
- * motion it holds still: texture is fine, animation is not. No JavaScript, no hydration.
+ * motion, or without a GPU (GpuEffects), it holds still: texture is fine, animation is not.
  *
  * Alpha stays low enough to read through: this sits over body text.
  */

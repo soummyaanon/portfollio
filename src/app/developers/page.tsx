@@ -30,8 +30,9 @@ const RESOURCES = [
   { href: '/blogs/llms.txt', label: 'blogs/llms.txt', detail: 'Scoped llms.txt for the writing, linking each post as Markdown.' },
   { href: '/index.md', label: 'Markdown pages', detail: 'Every page has a Markdown twin: append .md to its path (/index.md for the homepage), or request it with Accept: text/markdown.' },
   { href: '/agents.md', label: 'agents.md', detail: 'Instructions for AI agents: what the site is, what to read, and how to cite it.' },
+  { href: '/skills/read-soumyapanda-dev/SKILL.md', label: 'SKILL.md', detail: 'The same instructions as an Agent Skill, ready to install in an agent that takes them.' },
   { href: '/auth.md', label: 'auth.md', detail: 'No authentication: every resource is public and anonymous, and there is no agent registration.' },
-  { href: '/.well-known/ard.json', label: 'ard.json', detail: 'Agentic Resource Discovery catalog listing the agent-readable resources above.' },
+  { href: '/.well-known/ard.json', label: 'ard.json', detail: 'Agentic Resource Discovery catalog, listing the skill and the feed for agent registries.' },
   { href: '/sitemap.xml', label: 'sitemap.xml', detail: 'Every canonical page with its last-modified date.' },
   { href: '/robots.txt', label: 'robots.txt', detail: 'All crawlers, AI crawlers included, are allowed everywhere.' },
 ] as const

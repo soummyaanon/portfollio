@@ -2,6 +2,8 @@
 
 import * as React from 'react'
 
+import { hasGpu } from '@/lib/webgl'
+
 import { Eye } from './Eye'
 import { TOUR } from './tour'
 
@@ -47,8 +49,11 @@ export function NeuralNetwork() {
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
         near.disconnect()
-        import('./scene')
-          .then(({ createNeuralScene }) => {
+        hasGpu()
+          .then(async (gpu) => {
+            if (cancelled) return
+            if (!gpu) return setFailed(true)
+            const { createNeuralScene } = await import('./scene')
             if (!cancelled) cleanup = mount(createNeuralScene, node)
           })
           .catch((error) => {
@@ -278,7 +283,7 @@ export function NeuralNetwork() {
           aria-roledescription="3D scene"
           aria-label="A neural network as a monochrome sculpture in 3D: inputs on a wide ring, two processing stages, a glass core with orbital rings, and outputs on a narrow ring. Signals run through it continuously. It turns slowly on its own; drag sideways to spin it. Hover a node to trace its connections, click it to pin them, click the core to send a wave. P pauses, Enter sends a wave, Escape lets go of a pinned node."
         >
-          {failed ? <p className="nn-note">This figure needs WebGL, which this browser has turned off.</p> : null}
+          {failed ? <p className="nn-note">This figure needs WebGL and a GPU, and this browser has one of them turned off.</p> : null}
           <div ref={mark} aria-hidden className="nn-mark" hidden={!touring}>
             <span className="nn-mark-dot" />
             <span className="nn-mark-line" />
@@ -322,7 +327,7 @@ export function NeuralNetwork() {
               ))}
             </ol>
 
-            {stop === 0 && <p className="field-label mt-6 tracking-[0.2em] text-muted-foreground/70">Scroll to explore ↓</p>}
+            {stop === 0 && <p className="field-label mt-6 tracking-[0.2em] text-muted-foreground/90">Scroll to explore ↓</p>}
           </aside>
         )}
       </div>

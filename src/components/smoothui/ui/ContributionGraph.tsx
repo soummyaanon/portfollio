@@ -237,13 +237,14 @@ export function ContributionGraph({
           <thead>
             <tr className="h-5">
               {monthHeaders.map((header, index) => (
-                <td
+                <th
                   key={index}
-                  className="relative text-left text-muted-foreground"
+                  scope="colgroup"
+                  className="relative p-0 text-left font-normal text-muted-foreground"
                   colSpan={header.colspan}
                 >
                   <span className="absolute top-0 left-0">{header.month}</span>
-                </td>
+                </th>
               ))}
             </tr>
           </thead>

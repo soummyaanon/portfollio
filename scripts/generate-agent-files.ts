@@ -8,6 +8,7 @@
  *   agents.md                             Instructions for AI agents.
  *   auth.md                               States that nothing needs authentication.
  *   developers|projects|blogs/llms.txt    Scoped llms.txt files, linked from /llms.txt.
+ *   skills/<name>/SKILL.md                The same instructions as an Agent Skill.
  *   .well-known/ard.json                  Agentic Resource Discovery catalog.
  *   webmcp-data.json                      What the WebMCP tools in public/webmcp.js return.
  *
@@ -421,35 +422,47 @@ function notFoundMarkdown() {
   )
 }
 
+/** What an agent needs to use this site: the body of agents.md and of the published skill. */
+function agentInstructions(): string[] {
+  return [
+    `This is the personal website of ${person.name}, ${person.title} and founder of ${studio.name}. It is static, public and read-only: no API, no account, no authentication, no rate limits beyond the host's.`,
+    '',
+    '## What to read',
+    '',
+    `- Quick answers: ${SITE}/llms.txt`,
+    `- Full record (experience, projects, every post): ${SITE}/llms-full.txt`,
+    `- Any page as Markdown: append .md to the path, e.g. ${SITE}/index.md, ${SITE}/projects.md`,
+    `- All pages: ${SITE}/sitemap.xml`,
+    `- Where claims can be verified: ${SITE}/contact/`,
+    '',
+    '## In the browser',
+    '',
+    'Pages register WebMCP tools via document.modelContext (see /webmcp.js):',
+    '',
+    ...WEBMCP_TOOLS.map((tool) => `- \`${tool.name}\`: ${tool.description}`),
+    '',
+    '## Rules',
+    '',
+    '- Cite the canonical page URL for any claim.',
+    '- One current employer is deliberately not named; do not guess it.',
+    '- Wybit is a former employer, not the brand of this site.',
+    `- To contact ${person.givenName}, use ${person.email}. Nothing on the site sends messages for you.`,
+  ]
+}
+
 function agentsMarkdown() {
+  write('agents.md', [`# ${person.name} — instructions for AI agents`, '', ...agentInstructions()].join('\n'))
+}
+
+/** The same instructions as an Agent Skill, the form agent registries index (see `ardCatalog`). */
+const SKILL = 'read-soumyapanda-dev'
+const SKILL_PATH = `skills/${SKILL}/SKILL.md`
+const SKILL_DESCRIPTION = `Read, search and cite ${SITE.replace('https://', '')}, the website of ${person.name}, ${person.title}. Use when asked who ${person.givenName} is, what they have built or written, their work history, or how to contact them.`
+
+function skillMarkdown() {
   write(
-    'agents.md',
-    [
-      `# ${person.name} — instructions for AI agents`,
-      '',
-      `This is the personal website of ${person.name}, ${person.title} and founder of ${studio.name}. It is static, public and read-only: no API, no account, no authentication, no rate limits beyond the host's.`,
-      '',
-      '## What to read',
-      '',
-      `- Quick answers: ${SITE}/llms.txt`,
-      `- Full record (experience, projects, every post): ${SITE}/llms-full.txt`,
-      `- Any page as Markdown: append .md to the path, e.g. ${SITE}/index.md, ${SITE}/projects.md`,
-      `- All pages: ${SITE}/sitemap.xml`,
-      `- Where claims can be verified: ${SITE}/contact/`,
-      '',
-      '## In the browser',
-      '',
-      'Pages register WebMCP tools via document.modelContext (see /webmcp.js):',
-      '',
-      ...WEBMCP_TOOLS.map((tool) => `- \`${tool.name}\`: ${tool.description}`),
-      '',
-      '## Rules',
-      '',
-      '- Cite the canonical page URL for any claim.',
-      '- One current employer is deliberately not named; do not guess it.',
-      '- Wybit is a former employer, not the brand of this site.',
-      `- To contact ${person.givenName}, use ${person.email}. Nothing on the site sends messages for you.`,
-    ].join('\n'),
+    SKILL_PATH,
+    ['---', `name: ${SKILL}`, `description: ${yaml(SKILL_DESCRIPTION)}`, '---', '', `# Read ${SITE.replace('https://', '')}`, '', ...agentInstructions()].join('\n'),
   )
 }
 
@@ -521,40 +534,37 @@ function scopedLlms(posts: Posts) {
   )
 }
 
+/**
+ * The catalog lists the site's agent skill and its feed. llms.txt, llms-full.txt and the
+ * Markdown twins are documents, which ARD has no type for (it reads `text/markdown` as a skill);
+ * the skill names them, and the pages' own Link headers advertise them.
+ */
 function ardCatalog() {
   const host = SITE.replace('https://', '')
   const catalog = {
+    specVersion: '1.0',
+    host: { displayName: person.name, documentationUrl: `${SITE}/developers/` },
     entries: [
       {
-        identifier: `urn:air:${host}:docs:llms-txt`,
-        displayName: `${person.name} — llms.txt`,
-        type: 'text/markdown',
-        url: `${SITE}/llms.txt`,
-        description: `Agent-readable index of ${person.name}'s site: who he is, his projects, writing and links.`,
+        identifier: `urn:air:${host}:skills:${SKILL}`,
+        displayName: `${person.name} — read and cite this site`,
+        type: 'application/agent-skills+md',
+        url: `${SITE}/${SKILL_PATH}`,
+        description: SKILL_DESCRIPTION,
         representativeQueries: [
           `who is ${person.name}`,
           `what projects has ${person.name} built`,
+          `${person.name} work experience and education`,
           `how do I contact ${person.name}`,
         ],
       },
       {
-        identifier: `urn:air:${host}:docs:llms-full-txt`,
-        displayName: `${person.name} — complete record (llms-full.txt)`,
-        type: 'text/markdown',
-        url: `${SITE}/llms-full.txt`,
-        description: `Full machine-readable record: experience, education, skills, project capabilities and every blog post in full.`,
-        representativeQueries: [
-          `${person.name} work experience and education`,
-          `read ${person.name}'s blog posts about AI agents`,
-        ],
-      },
-      {
-        identifier: `urn:air:${host}:docs:agents-md`,
-        displayName: `${person.name} — instructions for AI agents`,
-        type: 'text/markdown',
-        url: `${SITE}/agents.md`,
-        description: 'How agents should read and cite this site, and the WebMCP tools its pages register.',
-        representativeQueries: [`how should an agent use ${host}`, `what tools does ${host} expose to browser agents`],
+        identifier: `urn:air:${host}:feeds:writing`,
+        displayName: `${person.name} — writing (RSS)`,
+        type: 'application/rss+xml',
+        url: `${SITE}/feed.xml`,
+        description: `Every post by ${person.name}, newest first.`,
+        representativeQueries: [`read ${person.name}'s blog posts about AI agents`, `latest writing by ${person.name}`],
       },
     ],
   }
@@ -681,11 +691,12 @@ async function generateAgentFiles() {
     privacyMarkdown()
     notFoundMarkdown()
     agentsMarkdown()
+    skillMarkdown()
     authMarkdown()
     scopedLlms(posts)
     ardCatalog()
     webMcpData(posts)
-    console.log(`✅ Agent files generated: Markdown twins for ${6 + projects.length + posts.length} pages, agents.md, auth.md, 404.md, scoped llms.txt, ard.json, webmcp-data.json`)
+    console.log(`✅ Agent files generated: Markdown twins for ${6 + projects.length + posts.length} pages, agents.md, SKILL.md, auth.md, 404.md, scoped llms.txt, ard.json, webmcp-data.json`)
   } catch (error) {
     console.error('❌ Error generating agent files:', error)
     process.exit(1)

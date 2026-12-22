@@ -115,11 +115,13 @@ for (const scoped of ['developers/llms.txt', 'projects/llms.txt', 'blogs/llms.tx
 for (const file of ['agents.md', 'auth.md', '404.md']) {
   assert(read(file).startsWith('# '), `${file} must start with a Markdown heading`)
 }
-const ard = JSON.parse(read('.well-known/ard.json')) as { entries: { identifier: string; displayName: string; type: string; url?: string }[] }
+const ard = JSON.parse(read('.well-known/ard.json')) as { specVersion?: string; entries: { identifier: string; displayName: string; type: string; url?: string }[] }
 assert(ard.entries.length > 0, 'ard.json must list entries')
+assert(Boolean(ard.specVersion), 'ard.json must carry specVersion')
 for (const entry of ard.entries) {
   assert(entry.identifier.startsWith('urn:air:soumyapanda.dev:'), `ARD identifier ${entry.identifier} must be a urn:air on this domain`)
   assert(Boolean(entry.displayName && entry.type && entry.url), `ARD entry ${entry.identifier} needs displayName, type and url`)
+  assert(fs.existsSync(path.join(outputRoot, new URL(entry.url!).pathname)), `ARD entry ${entry.identifier} points at a missing file`)
 }
 assert(read('contact/index.html').includes(`mailto:${person.email}`), '/contact must offer email')
 assert(read('about/index.html').includes(`<h1`) && read('about/index.html').includes(`About ${person.name}`), '/about must name the person in its heading')

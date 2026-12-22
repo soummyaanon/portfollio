@@ -74,6 +74,7 @@ public/about/
 public/hire/
 public/contact/
 public/privacy/
+public/skills/
 public/.well-known/ard.json
 public/webmcp-data.json
 # Built by scripts/generate-feed.ts
