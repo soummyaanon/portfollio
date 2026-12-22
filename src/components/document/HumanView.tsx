@@ -589,10 +589,12 @@ function SiteLinks() {
 
   return (
     <nav aria-label="Site" lang={locale === 'en' ? undefined : 'en'} className="relative z-10 measure-column mt-[var(--space-section)]">
-      <ul className="field-label flex flex-wrap justify-center gap-x-6 gap-y-2 text-muted-foreground">
+      {/* Each link carries its own vertical padding, so rows that wrap on a phone stay 24px+ tap
+          targets; the list gives it back outside, so nothing around it moves. */}
+      <ul className="field-label -my-1.5 flex flex-wrap justify-center gap-x-6 text-muted-foreground">
         {SITE_LINKS.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="underline-offset-4 transition-colors hover:text-foreground hover:underline">
+            <Link href={link.href} className="inline-block py-1.5 underline-offset-4 transition-colors hover:text-foreground hover:underline">
               {link.label}
             </Link>
           </li>
