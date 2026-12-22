@@ -16,7 +16,7 @@ import { PortraitViewer } from './PortraitViewer'
 import type { WorkbenchSlide } from './Workbench'
 import { NeuralDecor } from '@/components/figures/neural/NeuralDecor'
 import { SectionHead } from './SectionHead'
-import { SignalPlate } from './SignalPlate'
+import { HeroCarousel } from './HeroCarousel'
 import { WritingStack } from './WritingStack'
 import { Disclosure, DisclosureMark } from './Disclosure'
 import { ToolMark } from './ToolMark'
@@ -82,7 +82,7 @@ function Masthead() {
       {/* The catalogued object at the centre of the plate is now the black hole itself, not a
           portrait: the chart is drawn around the one thing on it that bends everything else,
           and the name below is what the plate is evidence for. */}
-      <SignalPlate />
+      <HeroCarousel />
 
       {/* The byline sits on the same left edge as every section below it, so the page reads
           down one line from the name to the last row; only the sky above stays centred.

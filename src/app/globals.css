@@ -1346,6 +1346,48 @@ html:not(.dark) .plate-still {
   background-image: url('/plate-light.webp');
 }
 
+/* ── The hero's two scenes ──────────────────────────────────────────────────────────────────
+   A native scroller. The room below the slides is for the black hole's scroll parallax, which
+   carries it down past its own box; a scroller would otherwise cut it off there. */
+.hero-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 4rem;
+  margin-bottom: -4rem;
+}
+.hero-track::-webkit-scrollbar { display: none; }
+.hero-track[data-held] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.hero-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* The launch has no frame: its sky runs out into the page on every side. On paper it is the
+   negative of itself, as the black hole is. */
+.starship-slide {
+  height: clamp(16rem, 30vw, 24rem);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .1) 4%, rgb(0 0 0 / .34) 8%, rgb(0 0 0 / .7) 14%, rgb(0 0 0 / .93) 20%, #000 26%, #000 76%, rgb(0 0 0 / .93) 82%, rgb(0 0 0 / .7) 87%, rgb(0 0 0 / .34) 93%, rgb(0 0 0 / .1) 97%, transparent), linear-gradient(to bottom, transparent, rgb(0 0 0 / .5) 10%, #000 22%, #000 74%, rgb(0 0 0 / .35) 90%, transparent);
+  mask-composite: intersect;
+}
+html:not(.dark) .starship-slide { filter: invert(1) hue-rotate(180deg); }
+.starship-still { background: url('/starship-still.webp') center / cover no-repeat; }
+
+.hero-mark span {
+  width: 1.25rem;
+  height: 2px;
+  /* Part of the text colour, not the border grey: it has to show over the lit Earth as well. */
+  background: color-mix(in oklab, var(--foreground) 42%, transparent);
+  transition: background-color 200ms var(--ease-out-quint);
+}
+.hero-mark:hover span { background: color-mix(in oklab, var(--foreground) 70%, transparent); }
+.hero-mark[aria-current] span { background: var(--foreground); }
+
 /* ── Progressive blur at the screen's edges ────────────────────────────────────────────────
    Content does not cut off at the top and bottom of the screen: it goes out of focus on the
    way out, a little at first and fully at the very edge. One backdrop blur cannot ramp, so

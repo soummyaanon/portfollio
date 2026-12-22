@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
-import { AudioToggle } from './AudioToggle'
 import {
   CURSOR_CAPTURE,
   CURSOR_REFORM,
@@ -1624,7 +1623,9 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
 
         // Scrolling changes where the plate is without changing its size, which no ResizeObserver
         // reports. One passive read per scroll event keeps the cached box honest for the strike.
-        window.addEventListener('scroll', measure, { passive: true })
+        // Captured, so that the carousel sliding the plate aside is heard as well: a scroller's own
+        // scroll events do not bubble.
+        window.addEventListener('scroll', measure, { passive: true, capture: true })
         window.addEventListener('resize', measure, { passive: true })
         window.addEventListener('pointermove', onPointerMove, { passive: true })
         document.documentElement.addEventListener('pointerleave', onPointerGone)
@@ -1641,7 +1642,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
           observer.disconnect()
           resizeObserver.disconnect()
           themeObserver.disconnect()
-          window.removeEventListener('scroll', measure)
+          window.removeEventListener('scroll', measure, { capture: true })
           window.removeEventListener('resize', measure)
           window.removeEventListener('pointermove', onPointerMove)
           document.documentElement.removeEventListener('pointerleave', onPointerGone)
@@ -1743,10 +1744,6 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
             whoever sits in it next. */}
         {children ? <div className="relative [transform:translateZ(52px)]">{children}</div> : null}
       </div>
-
-      {/* Outside the plate's own box on purpose: this control must not inherit the canvas's
-          scroll fade. */}
-      <AudioToggle />
     </div>
   )
 }
