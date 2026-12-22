@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       // already run 50–66 characters; the suffix pushed every one past 74 and Google cut it
       // mid-word. The author is in the byline, the schema, and og:site_name. `keywords` is
       // gone: search engines ignore it, and it reads as stuffing to the extractors that do not.
-      title: { absolute: post.title },
+      title: { absolute: post.seoTitle ?? post.title },
       description,
       authors: [{ name: person.name }],
       alternates: {
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
         type: 'article',
         url: canonicalUrl,
         publishedTime: post.date,
-        modifiedTime: post.date,
+        modifiedTime: post.updated ?? post.date,
         authors: [person.name],
         tags: post.tags,
         // Drawn per post at build time by og.png/route.tsx beside this page.
@@ -85,12 +85,8 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
   try {
     const post = await getBlogPostBySlug(slug)
 
-    // Format the date
-    const formattedDate = new Date(post.date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+    const formatDate = (date: string) =>
+      new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
     // Up to three other posts, the ones sharing the most tags first and the newest among
     // equals. A post used to link only back to the list, so a reader, or a crawler, who
@@ -135,7 +131,13 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
           {/* Article header */}
           <header className="mb-12">
             <p className="text-caption uppercase tracking-[0.16em] text-muted-foreground">
-              <time dateTime={post.date}>{formattedDate}</time>
+              <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {post.updated && (
+                <>
+                  <span aria-hidden> · </span>
+                  Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                </>
+              )}
               <span aria-hidden> · </span>
               <Link href="/about/" rel="author" className="transition-colors hover:text-foreground">
                 {person.name}

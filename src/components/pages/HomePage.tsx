@@ -18,7 +18,7 @@ import {
   SITE_URL,
   websiteSchema,
 } from '@/lib/seo'
-import { person, projects, roles, studio } from '@/data/profile'
+import { person, projectPath, projects, roles, studio } from '@/data/profile'
 import { DEFAULT_LOCALE, languageAlternates, localizePath, type Locale } from '@/i18n/config'
 import { dictionary } from '@/i18n/dictionaries'
 import { localizedProfile } from '@/i18n/profile'
@@ -119,7 +119,7 @@ export async function HomePage({ locale }: { readonly locale: Locale }) {
           itemListSchema(
             `${SITE_URL}/#projects`,
             `Projects by ${person.name}`,
-            projects.map((project) => ({ name: project.name, url: project.url })),
+            projects.map((project) => ({ name: project.name, url: project.url ?? absoluteUrl(projectPath(project.id)) })),
           ),
           itemListSchema(
             `${SITE_URL}/#writing`,

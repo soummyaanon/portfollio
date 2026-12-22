@@ -180,7 +180,7 @@ function projectsMarkdown() {
         '',
         project.summary,
         '',
-        `- Live: ${project.url}`,
+        ...(project.url ? [`- Live: ${project.url}`] : []),
         ...(project.source ? [`- Source: ${project.source}`] : []),
         ...(pkg ? [`- ${pkg.label}: ${pkg.url}`] : []),
         ...(project.stack.length ? [`- Stack: ${project.stack.join(', ')}`] : []),
@@ -199,7 +199,7 @@ function projectsMarkdown() {
       project.summary,
       '',
       `- Status: ${project.status}`,
-      `- Live: ${project.url}`,
+      ...(project.url ? [`- Live: ${project.url}`] : []),
       ...(project.source ? [`- Source: ${project.source}`] : []),
       ...(pkg ? [`- ${pkg.label}: ${pkg.url}`] : []),
       ...(project.platform ? [`- Platform: ${project.platform}`] : []),
@@ -233,7 +233,7 @@ function writingMarkdown(posts: Posts) {
 }
 
 function postMarkdown(post: BlogPost) {
-  page({ title: post.title, description: post.excerpt, path: `/blogs/${post.slug}/`, lastUpdated: post.date }, [
+  page({ title: post.title, description: post.excerpt, path: `/blogs/${post.slug}/`, lastUpdated: post.updated ?? post.date }, [
     `# ${post.title}`,
     '',
     `By ${person.name} · ${post.date}${post.tags?.length ? ` · ${post.tags.join(', ')}` : ''}`,
@@ -645,7 +645,7 @@ function webMcpData(posts: Posts) {
         tagline: project.tagline,
         status: project.status,
         featured: project.featured,
-        url: project.url,
+        ...(project.url ? { url: project.url } : {}),
         page: `${SITE}${projectPath(project.id)}`,
         summary: project.summary,
         stack: project.stack,

@@ -114,15 +114,16 @@ export interface Education {
   readonly logo?: string
 }
 
-export type ProjectStatus = 'live' | 'in-development' | 'experimental'
+export type ProjectStatus = 'live' | 'in-development' | 'experimental' | 'retired'
 
 export interface Project {
   readonly id: string
   readonly name: string
   readonly tagline: string
-  /** `experimental`: shipped as an experiment and no longer being developed. */
+  /** `experimental`: shipped as an experiment and no longer being developed. `retired`: offline, kept for the record. */
   readonly status: ProjectStatus
-  readonly url: string
+  /** Absent only when the project is retired: there is nowhere left to send a reader. */
+  readonly url?: string
   /**
    * What the link actually leads to. Not every project is a website — some are a DMG,
    * some an npm package — and the affordance should say which rather than flattening
@@ -144,6 +145,8 @@ export interface Project {
   /** Public source code, when there is some. */
   readonly source?: string
   readonly platform?: string
+  readonly seoTitle?: string
+  readonly seoDescription?: string
 }
 
 export interface SkillGroup {
@@ -297,7 +300,7 @@ export const education: readonly Education[] = [
 
 /** Edited in the CMS: see `content/projects.json` and `src/data/project-content.ts`. */
 export const projects: readonly Project[] = projectContent.map(
-  ({ id, name, tagline, status, url, linkLabel, summary, capabilities, image, logo, featured, why, howItWorks, stack, install, source, platform }) => ({
+  ({ id, name, tagline, status, url, linkLabel, summary, capabilities, image, logo, featured, why, howItWorks, stack, install, source, platform, seoTitle, seoDescription }) => ({
     id,
     name,
     tagline,
@@ -315,6 +318,8 @@ export const projects: readonly Project[] = projectContent.map(
     install,
     source,
     platform,
+    seoTitle,
+    seoDescription,
   }),
 )
 

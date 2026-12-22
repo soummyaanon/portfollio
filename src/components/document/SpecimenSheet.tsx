@@ -104,7 +104,7 @@ function serialise(posts: readonly PostSummary[]): string {
     lines.push(`name      ${project.name}`)
     lines.push(`tagline   ${project.tagline}`)
     lines.push(`status    ${project.status}`)
-    lines.push(`url       ${project.url}`)
+    if (project.url) lines.push(`url       ${project.url}`)
     lines.push(`summary   ${project.summary}`)
     lines.push(`features  ${arrayLiteral(project.capabilities)}`)
   })
@@ -333,16 +333,18 @@ export function SpecimenSheet({ posts }: { readonly posts: readonly PostSummary[
               {project.status}
             </span>
           </FieldRow>
-          <FieldRow name="url">
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-border decoration-1 underline-offset-4 transition-colors hover:decoration-signal"
-            >
-              {project.url}
-            </a>
-          </FieldRow>
+          {project.url && (
+            <FieldRow name="url">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-border decoration-1 underline-offset-4 transition-colors hover:decoration-signal"
+              >
+                {project.url}
+              </a>
+            </FieldRow>
+          )}
           <FieldRow name="summary">{project.summary}</FieldRow>
           <FieldRow name="features">{arrayLiteral(project.capabilities)}</FieldRow>
         </RecordBlock>

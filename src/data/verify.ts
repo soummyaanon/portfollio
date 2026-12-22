@@ -39,10 +39,11 @@ export function packagePage(install: string | undefined): ProofLink | undefined 
   return undefined
 }
 
+/** Projects with something to check. A retired one with no public source has nothing left to link. */
 export function projectProofs(): ProjectProof[] {
-  return projects.map((project) => {
+  const proofs = projects.map((project) => {
     const pkg = packagePage(project.install)
-    const links: ProofLink[] = [{ label: project.linkLabel || 'Live', url: project.url }]
+    const links: ProofLink[] = project.url ? [{ label: project.linkLabel || 'Live', url: project.url }] : []
     if (project.source) links.push({ label: 'Source', url: project.source })
     if (pkg) links.push(pkg)
     return {
@@ -53,6 +54,7 @@ export function projectProofs(): ProjectProof[] {
       links,
     }
   })
+  return proofs.filter((proof) => proof.links.length > 0)
 }
 
 /** Public profiles, in the order a reader would check them. */

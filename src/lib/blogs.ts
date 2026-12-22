@@ -9,12 +9,19 @@ import rehypeStringify from 'rehype-stringify'
 export interface BlogPost {
   title: string
   date: string
+  /** YYYY-MM-DD of the last real rewrite, when there has been one since `date`. */
+  updated?: string
   excerpt: string
   /**
    * Optional meta description. Excerpts are written for the page and often run past 200
    * characters; search results cut off around 155, so this carries the short version.
    */
   description?: string
+  /**
+   * Optional <title>, for a headline that leaves out the words people search for. The page
+   * itself, the feed and the share cards keep `title`.
+   */
+  seoTitle?: string
   slug: string
   tags?: string[]
   content: string
@@ -51,8 +58,10 @@ export async function getAllBlogPosts(): Promise<BlogPost[]> {
       return {
         title: data.title,
         date: data.date,
+        updated: data.updated,
         excerpt: data.excerpt,
         description: data.description,
+        seoTitle: data.seoTitle,
         slug: data.slug,
         tags: data.tags || [],
         content: content,
@@ -94,8 +103,10 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost> {
       return {
         title: data.title,
         date: data.date,
+        updated: data.updated,
         excerpt: data.excerpt,
         description: data.description,
+        seoTitle: data.seoTitle,
         slug: data.slug,
         tags: data.tags || [],
         content: content,

@@ -17,7 +17,7 @@ import { breadcrumbSchema, graph, projectPageSchema, projectSchema } from '@/lib
  * English only, like the posts: the Hindi index links here too.
  */
 
-const STATUS_LABEL = { live: 'Live', 'in-development': 'In development', experimental: 'Experimental' } as const
+const STATUS_LABEL = { live: 'Live', 'in-development': 'In development', experimental: 'Experimental', retired: 'Retired' } as const
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>
@@ -35,6 +35,7 @@ function find(slug: string) {
 
 /** The layout appends ` — <name>`; past ~65 characters Google truncates, so long ones opt out. */
 function titleFor(project: (typeof projects)[number]) {
+  if (project.seoTitle) return { absolute: project.seoTitle }
   const title = `${project.name}: ${project.tagline}`
   return title.length + person.name.length + 3 > 65 ? { absolute: title } : title
 }
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!project) return {}
 
   const path = projectPath(project.id)
-  const description = metaDescription(project.summary)
+  const description = project.seoDescription ?? metaDescription(project.summary)
   const image = { url: `${path}og.png`, width: 1200, height: 630, alt: `${project.name} — ${project.tagline}` }
 
   return {
@@ -132,8 +133,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <header className="mt-[var(--space-group)] border-b border-border pb-[var(--space-section)]">
         <p className="text-caption uppercase tracking-[0.16em] text-muted-foreground">
           {project.status === 'live' ? 'Live' : <span className="text-signal-ink">{STATUS_LABEL[project.status]}</span>}
-          <span aria-hidden> · </span>
-          {new URL(project.url).host}
+          {project.url && (
+            <>
+              <span aria-hidden> · </span>
+              {new URL(project.url).host}
+            </>
+          )}
         </p>
         <h1 className="mt-[var(--space-group)] font-display text-display leading-[0.9] tracking-[-0.02em] text-foreground">
           {project.name}
@@ -142,18 +147,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <p className="mt-[var(--space-group)] max-w-[56ch] text-lead leading-[1.5] text-foreground/85">
           {project.summary}
         </p>
-        <a
-          href={project.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-[var(--space-group)] inline-flex items-center gap-1.5 text-fine text-foreground underline decoration-signal/50 decoration-1 underline-offset-[6px] transition-colors hover:decoration-signal"
-        >
-          {project.linkLabel}
-          <ArrowUpRight
-            className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </a>
+        {project.url && (
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-[var(--space-group)] inline-flex items-center gap-1.5 text-fine text-foreground underline decoration-signal/50 decoration-1 underline-offset-[6px] transition-colors hover:decoration-signal"
+          >
+            {project.linkLabel}
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </a>
+        )}
         {project.source && (
           <a
             href={project.source}

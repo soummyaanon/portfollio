@@ -44,7 +44,7 @@ export function ProjectIndex({ locale }: { readonly locale: Locale }) {
                 </h2>
                 {project.status !== 'live' && (
                   <span className="text-caption uppercase tracking-[0.14em] text-signal-ink">
-                    {project.status === 'experimental' ? t.experimental : t.inDevelopment}
+                    {project.status === 'retired' ? t.retired : project.status === 'experimental' ? t.experimental : t.inDevelopment}
                   </span>
                 )}
               </div>
@@ -57,18 +57,20 @@ export function ProjectIndex({ locale }: { readonly locale: Locale }) {
                 {project.summary}
               </p>
 
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-[var(--space-group)] inline-flex items-center gap-1.5 text-fine text-foreground underline decoration-signal/50 decoration-1 underline-offset-[6px] transition-colors hover:decoration-signal"
-              >
-                {project.linkLabel}
-                <ArrowUpRight
-                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </a>
+              {project.url && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-[var(--space-group)] inline-flex items-center gap-1.5 text-fine text-foreground underline decoration-signal/50 decoration-1 underline-offset-[6px] transition-colors hover:decoration-signal"
+                >
+                  {project.linkLabel}
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </a>
+              )}
             </div>
 
             <div className="min-w-0">

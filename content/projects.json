@@ -47,7 +47,8 @@
       ],
       "install": "curl -fsSL https://eos.bixai.dev/install | bash",
       "source": "https://github.com/soummyaanon/engineering-os",
-      "platform": "macOS, Linux"
+      "platform": "macOS, Linux",
+      "seoDescription": "One command gives Claude Code, Codex, Cursor and other coding agents the same vetted skills, safety guards and playbooks in every project you open."
     },
     {
       "name": "Agent Island",
@@ -95,8 +96,9 @@
         "Apple Foundation Models (on-device)",
         "CryptoKit"
       ],
-      "source": "https://github.com/soummyaanon/DEV-island",
-      "platform": "macOS 14+ (Apple Silicon)"
+      "platform": "macOS 14+ (Apple Silicon)",
+      "seoTitle": "Agent Island: Claude Code and Codex in your Mac notch",
+      "seoDescription": "A macOS app that shows your Claude Code, Codex and Cursor sessions in the MacBook notch: who is working, who is finished and who is waiting on you."
     },
     {
       "name": "Purge",
@@ -146,7 +148,9 @@
       ],
       "install": "brew install soummyaanon/tap/purge",
       "source": "https://github.com/soummyaanon/purge",
-      "platform": "macOS"
+      "platform": "macOS",
+      "seoTitle": "Purge for Mac: open source disk cleaner for developers",
+      "seoDescription": "Purge scans your Mac for node_modules, Xcode DerivedData, caches and logs, then deletes only the rows you leave checked. Install it with Homebrew."
     },
     {
       "name": "Arthion AI",
@@ -244,7 +248,8 @@
       ],
       "install": "npm i -g @bixai/god-of-debugger && god install",
       "source": "https://github.com/soummyaanon/god-of-debugger",
-      "platform": "Node.js 18+"
+      "platform": "Node.js 18+",
+      "seoDescription": "A Claude Code plugin that debugs by disproving: it tests competing hypotheses and proposes a fix only when exactly one is left standing."
     },
     {
       "name": "Marcko",
@@ -341,9 +346,8 @@
     {
       "name": "Aarekhit AI",
       "id": "aarekhit",
-      "status": "live",
+      "status": "retired",
       "featured": false,
-      "url": "https://www.aarekhit.com/",
       "image": "/aarekhit.webp",
       "logo": "/aarekhit-logo.png",
       "tagline": "Data visualisation",
@@ -428,7 +432,8 @@
         "Tailwind CSS",
         "shadcn/ui"
       ],
-      "source": "https://github.com/soummyaanon/-noteX"
+      "source": "https://github.com/soummyaanon/-noteX",
+      "seoTitle": "Notex: AI note-taking app with semantic search"
     },
     {
       "name": "Readany",

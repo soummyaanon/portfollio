@@ -103,10 +103,10 @@ async function generateSitemap() {
     const posts = await getAllBlogPosts()
 
     // Google ignores changefreq and priority but does use lastmod, so each page carries the
-    // date its content last changed: a post its own date, the writing index the newest post,
+    // date its content last changed: a post its own date (or its last rewrite), the writing index the newest of those,
     // the project pages the last edit to the project list, and the homepage — which shows
     // posts, projects and the profile — whichever of those is latest.
-    const newestPost = posts[0]?.date
+    const newestPost = latest(...posts.map((post) => post.updated ?? post.date))
     const projectsChanged = lastCommitDate('content/projects.json')
     const profileChanged = lastCommitDate('src/data/profile.ts', 'src/i18n/profile.ts', 'src/i18n/dictionaries.ts')
     const home = latest(newestPost, projectsChanged, profileChanged)
@@ -168,7 +168,7 @@ async function generateSitemap() {
     posts.forEach((post) => {
       urls.push({
         loc: `${BASE_URL}/blogs/${post.slug}/`,
-        lastmod: post.date,
+        lastmod: post.updated ?? post.date,
         changefreq: 'monthly',
         priority: 0.7,
       })

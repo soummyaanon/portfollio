@@ -29,7 +29,7 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [God of Debugger](https://godofdebugger.bixai.dev/) — Debugging plugin for Claude Code: Debug by disproving. One slash command turns a bug report into a falsification protocol, and a fix is proposed only when exactly one hypothesis is left standing.
 - [Marcko](https://marcko.bixai.dev) — Open source markdown editor: Markdown editor with real-time preview, secure document sharing, and encryption at rest. Free for developers and writers.
 - [Bixai Agent SDK Starter](https://create.bixai.dev) — Next.js AI agent template: Template for production-ready agent apps built on Next.js and the OpenAI Agents SDK, with a modular tool structure and a fast path to deployment.
-- [Aarekhit AI](https://www.aarekhit.com/) — Data visualisation: Graph visualisation and analysis platform that turns text and data into interactive visualisations in seconds.
+- [Aarekhit AI](https://soumyapanda.dev/projects/aarekhit/) — Data visualisation, retired: Graph visualisation and analysis platform that turns text and data into interactive visualisations in seconds.
 - [Notex](https://noteex.vercel.app/) — AI note-taking: Note-taking with AI-generated insights and the noteX assistance bot, organised so thoughts stay in order and private.
 - [Readany](https://readany.vercel.app/) — PDF book reader: PDF reader that turns static documents into a reading experience, with realistic page flipping and heavy customisation.
 
@@ -38,8 +38,8 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [The Agentic Automation Playbook: Patterns That Actually Hold Up](https://soumyapanda.dev/blogs/agentic-automation-playbook/): An agent that can do a task once is a magic trick. An automation you trust to do it a hundred times, unattended, is a contract. This playbook is the set of plays that get you from the trick to the contract — the loop, the scope, the tools, the verify step, the escape hatch.
 - [Your AI Agent Works in the Demo. Here's What Breaks in Production](https://soumyapanda.dev/blogs/ai-agents-demo-to-production/): An agent that nails the demo can still fall apart in production, and it is rarely the model's fault. Three things decide whether it survives real users: workflows, APIs, and governance. Here is why each one matters.
 - [Chat History Management: The Hidden Hard Part of Agent Apps](https://soumyapanda.dev/blogs/chat-history-is-hard/): Streaming outputs, multi-agent sessions, and title generation make chat history deceptively difficult. Here is a simple, practical guide to make it reliable.
-- [Modern React & shadcn/ui Collections: The Ultimate Curated List](https://soumyapanda.dev/blogs/modern-react-shadcn-ui-collections/): Explore a curated list of the most powerful component libraries, blocks, and registries in the React and Tailwind ecosystem, focusing on shadcn/ui compatibility.
-- [The Bhagavad Gita My viewpoint as a Software Engineer](https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/): In an era of endless notifications, AI disruptions, and digital burnout, a 5,000-year-old conversation on a battlefield holds surprisingly relevant answers for navigating our hyperconnected, technology-driven world.
+- [21 shadcn/ui Component Libraries and Blocks, Free and Paid](https://soumyapanda.dev/blogs/modern-react-shadcn-ui-collections/): A checked list of 21 shadcn/ui component libraries, block collections and registries for React and Tailwind: what each one is for, what is really open source, and what costs money.
+- [The Bhagavad Gita: My Viewpoint as a Software Engineer](https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/): In an era of endless notifications, AI disruptions, and digital burnout, a 5,000-year-old conversation on a battlefield holds surprisingly relevant answers for navigating our hyperconnected, technology-driven world.
 
 ## Links
 - [GitHub](https://github.com/soummyaanon)
@@ -63,13 +63,12 @@ Cite the canonical page URL for claims. Follow project links only when the task 
 - [Hashnode](https://hashnode.com/@Soumyaranjan)
 - [Bixai (studio he founded)](https://bixai.dev)
 - Engineering OS: [Visit site](https://eos.bixai.dev/) · [Source](https://github.com/soummyaanon/engineering-os)
-- Agent Island: [Download for macOS](https://github.com/soummyaanon/DEV-island-releases/releases/latest) · [Source](https://github.com/soummyaanon/DEV-island)
+- Agent Island: [Download for macOS](https://github.com/soummyaanon/DEV-island-releases/releases/latest)
 - Purge: [Visit site](https://purge.bixai.dev/) · [Source](https://github.com/soummyaanon/purge) · [Homebrew tap: soummyaanon/tap](https://github.com/soummyaanon/homebrew-tap)
 - Arthion AI: [Visit site](https://arthionai.app/)
 - God of Debugger: [Visit site](https://godofdebugger.bixai.dev/) · [Source](https://github.com/soummyaanon/god-of-debugger) · [npm: @bixai/god-of-debugger](https://www.npmjs.com/package/@bixai/god-of-debugger)
 - Marcko: [Visit site](https://marcko.bixai.dev) · [Source](https://github.com/soummyaanon/Marcko)
 - Bixai Agent SDK Starter: [Visit site](https://create.bixai.dev) · [Source](https://github.com/soummyaanon/bixai-nextjs-agentsdk-statter-kit) · [npm: @bixai/create-agent-sdk-starter](https://www.npmjs.com/package/@bixai/create-agent-sdk-starter)
-- Aarekhit AI: [Visit site](https://www.aarekhit.com/)
 - Notex: [Visit site](https://noteex.vercel.app/) · [Source](https://github.com/soummyaanon/-noteX)
 - Readany: [Visit site](https://readany.vercel.app/) · [Source](https://github.com/soummyaanon/Bookish)
 - Employment and education (Wybit, Cloudoplus, Chatsguru, Visvesvaraya Technological University): no web address for these is held on this site; check it against the LinkedIn profile. One current employer is not named.

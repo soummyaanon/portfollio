@@ -370,12 +370,12 @@ export function projectSchema(project: (typeof projects)[number]): JsonLd {
     '@id': `${absoluteUrl('/projects/')}#${project.id}`,
     name: project.name,
     description: project.summary,
-    url: project.url,
+    url: project.url ?? absoluteUrl(projectPath(project.id)),
     applicationCategory: 'DeveloperApplication',
     operatingSystem: platform,
     featureList: [...project.capabilities],
     author: { '@id': PERSON_ID },
-    ...(fromStudio(project.url) ? { publisher: { '@id': STUDIO_ID } } : {}),
+    ...(project.url && fromStudio(project.url) ? { publisher: { '@id': STUDIO_ID } } : {}),
     ...(project.stack.length ? { keywords: project.stack.join(', ') } : {}),
     ...(project.source ? { sameAs: [project.source] } : {}),
     ...(project.image ? { image: `${SITE_URL}${project.image}` } : {}),
@@ -407,6 +407,7 @@ export interface BlogPostingInput {
   readonly title: string
   readonly excerpt: string
   readonly date: string
+  readonly updated?: string
   readonly slug: string
   readonly tags?: readonly string[]
   readonly wordCount?: number
@@ -421,7 +422,7 @@ export function blogPostingSchema(post: BlogPostingInput): JsonLd {
     headline: post.title,
     description: post.excerpt,
     datePublished: isoDateTime(post.date),
-    dateModified: isoDateTime(post.date),
+    dateModified: isoDateTime(post.updated ?? post.date),
     url,
     mainEntityOfPage: url,
     // The card drawn for the post at build time (blogs/[slug]/og.png). Google asks for an

@@ -148,9 +148,8 @@
   - Modular tool and agent structure
 
 ### Aarekhit AI — Data visualisation
-- URL: https://www.aarekhit.com/
 - Page: https://soumyapanda.dev/projects/aarekhit/
-- Status: live
+- Status: retired
 - Summary: Graph visualisation and analysis platform that turns text and data into interactive visualisations in seconds.
 - Capabilities:
   - Interactive graph visualisation
@@ -938,171 +937,202 @@ if (
 
 If your agent feels flaky, it is probably a history problem. Solve the lifecycle first, keep the model call simple, and most of the "AI bugs" disappear. The agent is only as good as the memory you can reliably store and restore.
 
-### Modern React & shadcn/ui Collections: The Ultimate Curated List
+### 21 shadcn/ui Component Libraries and Blocks, Free and Paid
 - URL: https://soumyapanda.dev/blogs/modern-react-shadcn-ui-collections/
 - Date: 2026-01-03
 - Tags: react, shadcn, tailwind, ui-components, web-design
 
-The React ecosystem is evolving rapidly, and **shadcn/ui** has revolutionized how we think about component libraries. Instead of installing heavy dependencies, we're now "owning" our components through copy-paste registries. This shift has birthed a new wave of premium and open source collections that extend shadcn's philosophy.
+**shadcn/ui** gives you buttons, dialogs and forms, and you own the code. It does not give you a hero section, a pricing page or an animated background. That is what the libraries below are for.
 
-Here is a curated list of component libraries, blocks, and registries focused on React, Tailwind, and shadcn-compatible ecosystems.
+Every link, licence and price here was checked on **23 December 2026**. Several had changed since I first published this list in January: three had moved or been renamed, one had stopped selling, and one domain was up for sale, so I removed it.
 
----
+## The short answer
 
-## 🎨 Premium & Uncommon Patterns
+- **Animated components, free:** Magic UI, SmoothUI or Cult UI. All three are MIT licensed.
+- **App interfaces and forms, free:** coss ui or Kibo UI.
+- **Landing page blocks:** Tailark or Blocks.so for free, Shadcnblocks or Aceternity UI Pro if you want a bigger paid set.
+- **AI chat interfaces:** HextaUI.
+- **Just browsing:** 21st.dev, or the [official registry directory](https://ui.shadcn.com/docs/directory).
 
-### 1. Skiper UI
-- **Site**: [skiper-ui.com](https://skiper-ui.com)  
-- **Type**: Premium shadcn-compatible components and uncommon patterns.  
-- **Open source**: Source available to copy for your projects, but the full Pro set is paid; not a pure MIT OSS kit.  
-- **Builder**: Skiper UI (indie creator, inspired by Devouring Details / Rauno).  
-- **GitHub**: Not publicly advertised; used via shadcn registry.  
+## How to install from a shadcn registry
 
-### 2. shadcndesign Pro Blocks
-- **Site**: [shadcndesign.com/pro-blocks](https://www.shadcndesign.com/pro-blocks)  
-- **Type**: Pro Figma + React blocks for shadcn-style UIs.  
-- **Open source**: No, commercial product.  
-- **Builder**: shadcn design team.  
-- **GitHub**: None public for Pro Blocks.  
+Most of these are registries, so you install one component at a time with the shadcn CLI, and the source lands in your project:
 
-### 3. Aceternity UI / Aceternity Pro
-- **Sites**: [Free](https://ui.aceternity.com) | [Pro](https://pro.aceternity.com)  
-- **Type**: Animated React + Tailwind components and premium block collections.  
-- **Open source**: Free snippets are copy‑paste; Pro is commercial, not OSS.  
-- **Builder**: Aceternity UI team.  
-- **GitHub**: No single official OSS package advertised.  
+```bash
+npx shadcn@latest add @magicui/marquee
+```
+
+The part after `@` is the registry's name, and the part after `/` is the component. I give the registry name below for every library in the official directory. Paid registries usually need a licence key too, which their docs explain.
 
 ---
 
-## 🚀 Open Source & Community Driven
+## Animated components
 
-### 4. SmoothUI
-- **Site**: [smoothui.dev](https://smoothui.dev)  
-- **Type**: Motion‑driven React component library (React + Tailwind + Motion).  
-- **Open source**: Yes, MIT‑style library.  
-- **Builder**: Eduardo López (`educlopez`) and contributors.  
-- **GitHub**: [github.com/educlopez/smoothui](https://github.com/educlopez/smoothui)  
+### 1. Magic UI
+- **Site**: [magicui.design](https://magicui.design)
+- **Best for**: Animated components and effects for landing pages.
+- **Licence**: Open source (MIT), with paid templates.
+- **Registry**: `@magicui`
+- **GitHub**: [magicuidesign/magicui](https://github.com/magicuidesign/magicui)
 
-### 5. Magic UI
-- **Site**: [magicui.design](https://magicui.design)  
-- **Type**: 150+ animated React components and effects.  
-- **Open source**: Yes, free and open source (MIT).  
-- **Builder**: Magic UI team / MagicUIDesign org.  
-- **GitHub**: [github.com/magicuidesign/magicui](https://github.com/magicuidesign/magicui)  
+### 2. React Bits
+- **Site**: [reactbits.dev](https://reactbits.dev)
+- **Best for**: Animated text, backgrounds and sections.
+- **Licence**: MIT plus the Commons Clause. You can use it in your app or website, but read the licence before you resell the components themselves.
+- **Registry**: `@react-bits`
+- **GitHub**: [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)
 
-### 6. ReactBits
-- **Site**: [reactbits.dev](https://reactbits.dev)  
-- **Type**: Animated React components (sections, effects, backgrounds, etc.).  
-- **Open source**: Yes, source‑available with “MIT + Commons Clause” license.  
-- **Builder**: David Haz (`DavidHDev`).  
-- **GitHub**: [github.com/DavidHDev/react-bits](https://github.com/DavidHDev/react-bits)  
+### 3. SmoothUI
+- **Site**: [smoothui.dev](https://smoothui.dev)
+- **Best for**: Interface components with smooth Motion animations.
+- **Licence**: Open source (MIT).
+- **Registry**: `@smoothui`
+- **GitHub**: [educlopez/smoothui](https://github.com/educlopez/smoothui)
 
-### 7. Kibo UI
-- **Site**: [kibo-ui.com](https://www.kibo-ui.com)  
-- **Type**: Advanced shadcn-compatible component registry.  
-- **Open source**: Yes, “free and open source, forever.”  
-- **Builder**: Kibo UI / shadcnblocks.  
-- **GitHub**: [github.com/shadcnblocks/kibo](https://github.com/shadcnblocks/kibo)  
+### 4. Cult UI
+- **Site**: [cult-ui.com](https://www.cult-ui.com)
+- **Best for**: Animated components for design engineers.
+- **Licence**: Open source (MIT).
+- **Registry**: `@cult-ui`
+- **GitHub**: [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui)
+- **What changed**: Cult UI Pro is no longer sold. Its 58 components are now in the free library, and existing buyers keep their access.
 
-### 8. Origin UI (COSS)
-- **Sites**: [Origin React](https://coss.com/origin) | [Vue](https://www.originui-vue.com)
-- **Type**: Tailwind component sets for marketing, app UIs, etc.
-- **Open source**: Yes, described as free and open source.
-- **Builder**: Created by designers/devs including @pacovitiello and @DavidePacilio.
-- **GitHub**: Figma file is public; components available via COSS.
+### 5. Aceternity UI
+- **Sites**: [Free](https://ui.aceternity.com) | [Pro](https://ui.aceternity.com/pro)
+- **Best for**: Showy landing page sections and effects.
+- **Licence**: Free components to copy and paste. Pro blocks and templates are paid.
+- **Registry**: `@aceternity`
 
-### 9. 21st.dev
-- **Site**: [21st.dev](https://21st.dev)
-- **Type**: Largest marketplace of shadcn/ui-based React Tailwind components, blocks and hooks.
-- **Open source**: Yes, MIT licensed marketplace with community contributions.
-- **Builder**: [@serafimcloud](https://x.com/serafimcloud)
-- **GitHub**: [github.com/serafimcloud/21st](https://github.com/serafimcloud/21st)
-
----
-
-## 📦 Blocks, Templates & Tooling
-
-### 10. Cult UI / Cult UI Pro
-- **Sites**: [Main](https://www.cult-ui.com) | [Pro Blocks](https://pro.cult-ui.com)
-- **Type**: Shadcn components, blocks, and templates.
-- **Open source**: Base library has free/OSS components; Pro is paid.
-- **Builder**: Cult UI team.
-
-### 11. Blocks.so
-- **Site**: [blocks.so](https://blocks.so)
-- **Type**: Blocks/templates platform around modern UI (shadcn/Tailwind style).
-- **Open source**: Appears commercial.
-
-### 12. Shadcraft
-- **Site**: [shadcraft.com](https://shadcraft.com)
-- **Type**: Shadcn components/blocks.
-- **Open source**: Marketed as a product.
-
-### 13. shadcnui-blocks.com
-- **Site**: [shadcnui-blocks.com](https://shadcnui-blocks.com)
-- **Type**: Blocks/templates for shadcn UI.
-- **Open source**: Appears commercial.
-
-### 14. Shadcn Studio
-- **Site**: [shadcnstudio.com](https://shadcnstudio.com)
-- **Type**: Studio/tooling around shadcn components.
-- **Open source**: Tooling focused platform.
-
-### 15. Shadcnblocks
-- **Site**: [shadcnblocks.com](https://www.shadcnblocks.com/)
-- **Type**: Premium shadcn/ui blocks & templates; also provides a free set of marketing blocks.
-- **Open source**: This repo contains the **free** blocks code; Shadcnblocks as a whole is still a commercial product with a separate license agreement for paid content.
-- **Founder**: Rob Austin (@ausrobdev).
-- **GitHub (free blocks)**: [github.com/shadcnblocks/shadcn-ui-blocks](https://github.com/shadcnblocks/shadcn-ui-blocks)
-- **Free blocks page**: [shadcnblocks.com/blocks/free](https://shadcnblocks.com/blocks/free)
-- **CLI docs**: [docs.shadcnblocks.com/blocks/shadcn-cli/](https://docs.shadcnblocks.com/blocks/shadcn-cli/)
+### 6. Skiper UI
+- **Site**: [skiper-ui.com](https://skiper-ui.com)
+- **Best for**: Uncommon interactions and animations.
+- **Licence**: Some free components. The premium set is a one-time $129.
+- **Registry**: `@skiper-ui`
 
 ---
 
-## 🧪 Specialized & Unique Kits
+## Components for real app interfaces
 
-### 16. 8bitcn
-- **Site**: [8bitcn.com](https://8bitcn.com)
-- **Type**: 8‑bit style / themed UI blocks. Very unique aesthetic!
-- **Open source**: Appears commercial.
+### 7. coss ui (Origin UI)
+- **Sites**: [coss ui](https://coss.com/ui) | [Origin for React](https://coss.com/origin) | [Origin for Vue](https://www.originui-vue.com)
+- **Best for**: Accessible app components. The team uses them to build Cal.com.
+- **Licence**: Open source (MIT).
+- **Registry**: `@coss`
+- **GitHub**: [cosscom/ui](https://github.com/cosscom/ui)
+- **What changed**: The Origin UI repository now redirects to coss ui, which is built on Base UI. The Origin components are still online.
 
-### 17. HextaUI
+### 8. Kibo UI
+- **Site**: [kibo-ui.com](https://www.kibo-ui.com)
+- **Best for**: Composable components that go further than the shadcn/ui basics.
+- **Licence**: Open source (MIT).
+- **Registry**: `@kibo-ui`
+- **GitHub**: [shadcnblocks/kibo](https://github.com/shadcnblocks/kibo)
+
+### 9. HextaUI
 - **Site**: [hextaui.com](https://hextaui.com)
-- **Type**: UI components/blocks.
-- **Open source**: No clear OSS repo advertised.
+- **Best for**: AI chat screens, with streaming, tool calls, voice and agent states.
+- **Licence**: Open source components (MIT). Pro blocks are a one-time $49 for one developer.
+- **Registry**: `@hextaui`
+- **GitHub**: [preetsuthar17/hextaui](https://github.com/preetsuthar17/hextaui)
 
-### 18. Tailark Pro
-- **Site**: [pro.tailark.com](https://pro.tailark.com)
-- **Type**: Tailwind/shadcn templates and blocks.
-- **Open source**: Commercial.
-
-### 19. SolaceUI
-- **Site**: [solaceui.com](https://solaceui.com)
-- **Type**: UI kit / components (Tailwind/shadcn‑style).
-
-### 20. NexUI
-- **Site**: [nexui.xyz](https://nexui.xyz)
-- **Type**: Components/blocks collection.
-
-### 21. ui.kitze.io
+### 10. Kitze UI
 - **Site**: [ui.kitze.io](https://ui.kitze.io)
-- **Type**: UI components / snippets by Kitze.
+- **Best for**: Dialogs, menus, forms and pickers that behave the same on desktop and mobile.
+- **Built on**: shadcn and Base UI.
 
-### 22. components.work
-- **Site**: [components.work](https://components.work)
-- **Type**: Component marketplace/collection aggregator.  
+### 11. 8bitcn
+- **Site**: [8bitcn.com](https://www.8bitcn.com)
+- **Best for**: Retro, 8-bit styled components and game-like interfaces.
+- **Licence**: Open source (MIT).
+- **Registry**: `@8bitcn`
+- **GitHub**: [TheOrcDev/8bitcn-ui](https://github.com/TheOrcDev/8bitcn-ui)
 
 ---
 
-## Conclusion
+## Blocks and templates
 
-The shadcn ecosystem is thriving. Whether you are looking for free MIT-licensed components like **Magic UI**, **SmoothUI**, and **ReactBits**, or premium polished blocks like **Aceternity** and **Skiper**, there's something for every project. Don't forget about **21st.dev** ([https://21st.dev/](https://21st.dev/)) - the largest marketplace of shadcn/ui-based React Tailwind components, blocks and hooks, built by [@serafimcloud](https://x.com/serafimcloud) ([GitHub](https://github.com/serafimcloud/21st)). These libraries save weeks of development time by providing high-quality, pre-built components that you can still fully customize within your own codebase.
+### 12. Blocks.so
+- **Site**: [blocks.so](https://blocks.so)
+- **Best for**: More than 60 clean, free blocks for apps.
+- **Licence**: Open source (MIT).
+- **Registry**: `@blocks-so`
+- **GitHub**: [ephraimduncan/blocks](https://github.com/ephraimduncan/blocks)
 
-Follow Me here: [https://github.com/soummyaanon](https://github.com/soummyaanon)
+### 13. Tailark
+- **Sites**: [tailark.com](https://tailark.com) | [Pro](https://pro.tailark.com)
+- **Best for**: Marketing pages.
+- **Licence**: The free blocks are open source (MIT). Pro is a one-time payment, from $249.
+- **Registry**: `@tailark`
+- **GitHub**: [tailark/blocks](https://github.com/tailark/blocks)
 
-Happy building! 🚀
+### 14. Shadcnblocks
+- **Site**: [shadcnblocks.com](https://www.shadcnblocks.com/)
+- **Best for**: A large set of marketing blocks and templates.
+- **Licence**: Paid, with a [free set of blocks](https://shadcnblocks.com/blocks/free).
+- **Registry**: `@shadcnblocks` ([CLI docs](https://docs.shadcnblocks.com/blocks/shadcn-cli/))
+- **GitHub**: [shadcnblocks/shadcn-ui-blocks](https://github.com/shadcnblocks/shadcn-ui-blocks) (the free blocks)
 
-### The Bhagavad Gita My viewpoint as a Software Engineer
+### 15. Shadcn Studio
+- **Site**: [shadcnstudio.com](https://shadcnstudio.com)
+- **Best for**: Blocks and templates together with a theme generator.
+- **Licence**: A free tier, then a paid plan.
+- **Registry**: `@shadcn-studio`
+- **GitHub**: [shadcnstudio/shadcn-studio](https://github.com/shadcnstudio/shadcn-studio)
+
+### 16. shadcndesign Pro Blocks
+- **Site**: [shadcndesign.com/pro-blocks](https://www.shadcndesign.com/pro-blocks)
+- **Best for**: Teams that design in Figma first. Every block comes in Figma and React.
+- **Licence**: Paid. 60 of the 437 blocks are free.
+- **Registry**: `@shadcndesign`
+
+### 17. shadcncraft
+- **Site**: [shadcncraft.com](https://shadcncraft.com)
+- **Best for**: Blocks and full apps, set up so coding agents can install them.
+- **Licence**: Paid once, with a free tier.
+- **Registry**: `@shadcncraft`
+- **What changed**: It used to be called Shadcraft.
+
+### 18. Calm UI
+- **Site**: [calmui.dev](https://calmui.dev)
+- **Best for**: Customised shadcn/ui components and blocks to copy and paste.
+- **Licence**: Open source (MIT).
+- **Registry**: `@calmui`
+- **GitHub**: [akash3444/calmui](https://github.com/akash3444/calmui)
+- **What changed**: It used to be shadcnui-blocks.com.
+
+### 19. Solace UI
+- **Site**: [solaceui.com](https://www.solaceui.com)
+- **Best for**: Marketing page sections and templates for Next.js.
+- **Registry**: `@solaceui`
+
+### 20. components.work
+- **Site**: [components.work](https://components.work)
+- **Best for**: Simple heroes, features, pricing tables, headers and footers for Next.js, by Bridger Tower.
+
+---
+
+## Marketplace
+
+### 21. 21st.dev
+- **Site**: [21st.dev](https://21st.dev)
+- **Best for**: Browsing components from many authors in one place, with live previews.
+- **GitHub**: [serafimcloud/21st](https://github.com/serafimcloud/21st) (MIT)
+
+---
+
+## Before you add one
+
+**Check the licence, not the word "free".** React Bits and Magic UI both cost nothing, but their licences are different. If you sell templates or a component kit, that difference matters.
+
+**Check what it is built on.** Some libraries now use Base UI instead of Radix. Mixing them works, but you end up with two sets of primitives in one app.
+
+**Animation has a cost.** One animated hero is a nice touch. Five on one page can slow down a cheap phone. Test on one before you ship.
+
+**You own the code.** That is the point of shadcn/ui, and it also means updates don't arrive by themselves. Keep the number of registries small.
+
+I build with React, Next.js and shadcn/ui, and you can see the results on my [projects page](/projects/). If a link here has gone stale, [tell me](/contact/) and I'll fix it.
+
+### The Bhagavad Gita: My Viewpoint as a Software Engineer
 - URL: https://soumyapanda.dev/blogs/bhagavad-gita-software-engineer/
 - Date: 2025-10-07
 - Tags: philosophy, technology, mindfulness, productivity, digital-life

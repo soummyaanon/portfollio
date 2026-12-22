@@ -99,7 +99,7 @@ export function buildIndex(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): 
   out.push('## Projects')
   for (const project of projects) {
     const status = project.status === 'live' ? '' : `, ${project.status.replace('-', ' ')}`
-    out.push(`- [${project.name}](${project.url}) — ${project.tagline}${status}: ${project.summary}`)
+    out.push(`- [${project.name}](${project.url ?? `${BASE_URL}${projectPath(project.id)}`}) — ${project.tagline}${status}: ${project.summary}`)
   }
   out.push('')
 
@@ -213,7 +213,7 @@ export function buildFull(posts: Awaited<ReturnType<typeof getAllBlogPosts>>): s
   for (const project of projects) {
     out.push('')
     out.push(`### ${project.name} — ${project.tagline}`)
-    out.push(`- URL: ${project.url}`)
+    if (project.url) out.push(`- URL: ${project.url}`)
     out.push(`- Page: ${BASE_URL}${projectPath(project.id)}`)
     out.push(`- Status: ${project.status}`)
     out.push(`- Summary: ${project.summary}`)

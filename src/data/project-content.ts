@@ -27,8 +27,11 @@ const prose = z.object({
 const projectSchema = prose.extend({
   id: z.string().regex(/^[a-z0-9-]+$/, 'ids are lowercase words joined by hyphens'),
   name: z.string().min(1),
-  status: z.enum(['live', 'in-development', 'experimental']),
-  url: z.url(),
+  status: z.enum(['live', 'in-development', 'experimental', 'retired']),
+  url: z
+    .url()
+    .nullish()
+    .transform((value) => value || undefined),
   image: optionalText,
   logo: optionalText,
   featured: z.boolean().nullish().transform(Boolean),
@@ -50,6 +53,9 @@ const projectSchema = prose.extend({
     .url()
     .nullish()
     .transform((value) => value || undefined),
+  /** Search result title and description. Default: "name: tagline", and the summary cut to length. */
+  seoTitle: optionalText,
+  seoDescription: optionalText,
   /** What it runs on, for the structured data. Defaults to "Web". */
   platform: optionalText,
   /** The Hindi page's prose for this project; names, URLs and statuses are never translated. */
@@ -60,6 +66,9 @@ const contentSchema = z
   .object({ projects: z.array(projectSchema) })
   .refine(({ projects }) => new Set(projects.map((project) => project.id)).size === projects.length, {
     message: 'two projects share an id',
+  })
+  .refine(({ projects }) => projects.every((project) => project.url || project.status === 'retired'), {
+    message: 'only a retired project may leave out its url',
   })
 
 export type ProjectContent = z.infer<typeof projectSchema>

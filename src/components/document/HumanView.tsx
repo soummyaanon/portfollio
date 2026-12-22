@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
-import { formatMonth, skills, studio, type Project, type Role } from '@/data/profile'
+import { formatMonth, projectPath, skills, studio, type Project, type Role } from '@/data/profile'
 import { localizePath } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import { useI18n } from '@/i18n/useLocale'
@@ -364,7 +364,7 @@ function ProjectStatus({ status }: { readonly status: Project['status'] }) {
   if (status === 'live') return null
   return (
     <span className="field-label shrink-0 border border-border px-1.5 py-[0.15rem] leading-none text-muted-foreground">
-      {status === 'experimental' ? t.experimental : t.inDevelopment}
+      {status === 'retired' ? t.retired : status === 'experimental' ? t.experimental : t.inDevelopment}
     </span>
   )
 }
@@ -396,11 +396,12 @@ function ProjectCard({
   readonly index: number
 }) {
   const { t } = useI18n()
+  const href = project.url ?? projectPath(project.id)
 
   return (
     <li className="bg-background">
       <a
-        href={project.url}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         className="project-card group relative flex h-full flex-col focus-visible:outline-none"
@@ -412,7 +413,7 @@ function ProjectCard({
             <span key={dot} aria-hidden className="size-1.5 rounded-full bg-border transition-colors group-hover:bg-muted-foreground/60" />
           ))}
           <span className="field-label ml-2 min-w-0 truncate tracking-[0.06em] normal-case text-muted-foreground/90">
-            {hostOf(project.url)}
+            {hostOf(href)}
           </span>
           <ArrowUpRight
             aria-hidden

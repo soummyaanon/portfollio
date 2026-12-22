@@ -6,6 +6,7 @@ import { ProjectIndex } from '@/components/ProjectIndex'
 import { JsonLd } from '@/components/JsonLd'
 import { BenchRails } from '@/components/document/BenchRails'
 import {
+  absoluteUrl,
   breadcrumbSchema,
   collectionPageSchema,
   graph,
@@ -15,7 +16,7 @@ import {
   projectSchema,
   SITE_URL,
 } from '@/lib/seo'
-import { person, projects } from '@/data/profile'
+import { person, projectPath, projects } from '@/data/profile'
 import { DEFAULT_LOCALE, languageAlternates, localizePath, type Locale } from '@/i18n/config'
 import { dictionary } from '@/i18n/dictionaries'
 
@@ -68,7 +69,7 @@ export function ProjectsPage({ locale }: { readonly locale: Locale }) {
                 itemListSchema(
                   `${SITE_URL}/#projects`,
                   'Projects',
-                  projects.map((project) => ({ name: project.name, url: project.url })),
+                  projects.map((project) => ({ name: project.name, url: project.url ?? absoluteUrl(projectPath(project.id)) })),
                 ),
               ]
             : []),
