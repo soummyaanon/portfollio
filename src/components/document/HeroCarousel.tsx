@@ -6,10 +6,11 @@ import { AudioToggle } from './AudioToggle'
 import { SignalPlate } from './SignalPlate'
 import { StarshipLaunch } from '@/components/figures/starship/StarshipLaunch'
 
-const SLIDES = ['Black hole', 'Starship launch'] as const
+const SLIDES = ['Starship launch', 'Black hole'] as const
 
 /**
- * The hero's two scenes side by side: the black hole, and a Starship launch to swipe to.
+ * The hero's two scenes side by side: a Starship launch, and the black hole to swipe to. The black
+ * hole is not started until the visitor first heads for it.
  *
  * It is a native scroller with snap points, so a finger, a trackpad and the arrow keys all move it
  * the way everything else on the machine moves, with no gesture code. Only dragging with a mouse
@@ -88,11 +89,11 @@ export function HeroCarousel() {
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        <div role="group" aria-roledescription="slide" aria-label="A black hole with a ship in orbit around it" className="hero-slide">
-          <SignalPlate />
-        </div>
         <div role="group" aria-roledescription="slide" aria-label="A Starship launch: liftoff, staging and the booster caught by the tower" className="hero-slide">
-          <StarshipLaunch wanted={wanted} />
+          <StarshipLaunch />
+        </div>
+        <div role="group" aria-roledescription="slide" aria-label="A black hole with a ship in orbit around it" className="hero-slide">
+          <SignalPlate wanted={wanted} />
         </div>
       </div>
 

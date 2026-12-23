@@ -3,6 +3,8 @@
 import * as React from 'react'
 import { motion, type MotionValue } from 'framer-motion'
 
+import { SHOWING } from '@/lib/webgl'
+
 /**
  * The Endurance, orbiting the hero's black hole. A transparent canvas over the plate's own,
  * moved by the same scroll parallax and fade so the two stay registered. Three.js loads once
@@ -55,9 +57,9 @@ export function EnduranceOrbit({ y, opacity }: { readonly y?: MotionValue<number
 
       let visible = true
       const watcher = new IntersectionObserver((entries) => {
-        visible = Boolean(entries.at(-1)?.isIntersecting)
+        visible = (entries.at(-1)?.intersectionRatio ?? 0) >= SHOWING
         if (visible) wake()
-      })
+      }, { threshold: SHOWING })
       watcher.observe(container)
 
       let frame = 0

@@ -18,7 +18,7 @@ import {
 } from './cursor-pull'
 import { KEPLER, PLATE_ROLL, PLATE_RS, PLATE_SEAT_X, PLATE_SEAT_Y } from './plate-geometry'
 import { EnduranceOrbit } from '@/components/figures/endurance/EnduranceOrbit'
-import { createStallWatch, hasGpu } from '@/lib/webgl'
+import { createStallWatch, hasGpu, SHOWING } from '@/lib/webgl'
 
 /**
  * The one moving thing on the page.
@@ -1081,7 +1081,8 @@ function luminance([r, g, b]: readonly [number, number, number]): number {
 }
 
 
-export function SignalPlate({ children }: { readonly children?: React.ReactNode }) {
+/** `wanted` is false until the visitor heads for the plate: until then it is only its still. */
+export function SignalPlate({ children, wanted = true }: { readonly children?: React.ReactNode; readonly wanted?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const probeRef = useRef<HTMLSpanElement>(null)
   const paperProbeRef = useRef<HTMLSpanElement>(null)
@@ -1111,7 +1112,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
     const canvas = canvasRef.current
     const probe = probeRef.current
     const paperProbe = paperProbeRef.current
-    if (!canvas || !probe || !paperProbe) return
+    if (!wanted || !canvas || !probe || !paperProbe) return
 
     let left = false
     let end: (() => void) | undefined
@@ -1585,11 +1586,11 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
 
         const observer = new IntersectionObserver(
           ([entry]) => {
-            visible = entry?.isIntersecting ?? false
+            visible = (entry?.intersectionRatio ?? 0) >= SHOWING
             if (visible) play()
             else pause()
           },
-          { rootMargin: '96px' },
+          { rootMargin: '96px', threshold: SHOWING },
         )
         observer.observe(canvas)
 
@@ -1664,7 +1665,7 @@ export function SignalPlate({ children }: { readonly children?: React.ReactNode 
         if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext()
       }
     }
-  }, [fade])
+  }, [fade, wanted])
 
   return (
     // The tilt is gone with the rest of the cursor theatre, but the perspective stays on the

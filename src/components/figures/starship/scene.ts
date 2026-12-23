@@ -4,6 +4,7 @@ import { BOOSTER_LENGTH, curve, DOWNRANGE, EVENT, FADE, flightAt, LOOP, SHIP_GON
 import { SCREEN_VERTEX } from './glsl'
 import { createPicture } from './post'
 import { createSky } from './sky'
+import { telemetryAt, type Telemetry } from './telemetry'
 import { createTowers } from './towers'
 import { createVehicle } from './vehicle'
 import { createPath, createVolumeMaterial, NOISE_FRAGMENT, NOISE_SIZE } from './volume'
@@ -24,6 +25,8 @@ export interface LaunchScene {
   frame(dt: number, colour: number): void
   /** Moves to a second of the shot; the next `frame` draws from there. */
   seek(second: number): void
+  /** The flight's numbers at the moment last drawn. */
+  telemetry(): Telemetry
   /** The share of full resolution to draw at, 0 … 1: lowered on machines that cannot keep up. */
   setQuality(share: number): void
   dispose(): void
@@ -297,6 +300,7 @@ export function createLaunchScene(container: HTMLElement, options: { small: bool
     seek(at) {
       second = THREE.MathUtils.clamp(at, 0, LOOP)
     },
+    telemetry: () => telemetryAt(second),
     frame(dt, colour) {
       if (!compiled) return
       second = (second + dt) % LOOP
@@ -323,6 +327,12 @@ export function createLaunchScene(container: HTMLElement, options: { small: bool
   }
 }
 
-/** Kept with the scene for the still: the second that shows the booster arriving at the arms. */
+/** Held under reduced motion: the second that shows the booster arriving at the arms. */
 export const STILL_SECOND = 52.2
+
+/**
+ * Where the shot opens when the page does: just past its fade from black, on the frame that
+ * `public/starship-pad.webp` is a picture of, so the picture turns into the scene unnoticed.
+ */
+export const OPENING_SECOND = FADE
 

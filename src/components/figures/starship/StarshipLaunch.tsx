@@ -2,34 +2,46 @@
 
 import * as React from 'react'
 
-import { createStallWatch, hasGpu } from '@/lib/webgl'
+import { createStallWatch, hasGpu, SHOWING } from '@/lib/webgl'
+
+/** The readouts, in the order they stand. A phone has room for the first four. */
+const READOUTS = [
+  ['altitude', 'Altitude'],
+  ['speed', 'Speed'],
+  ['mach', 'Mach'],
+  ['pressure', 'Dynamic pressure'],
+] as const
+
+/** Seconds between changes of the readouts: any faster and the digits cannot be read. */
+const READOUT_EVERY = 0.1
 
 /**
- * The hero's second slide: a Starship launch, from the pad to the catch. Nothing of it is fetched
- * until `wanted`, which the carousel sets when the visitor first heads for it; until it is up, and
- * for good on a machine that cannot draw it, the slide shows a still of the catch.
+ * The hero's first slide: a Starship launch, from the pad to the catch, with the flight's own
+ * numbers along the top of its sky. Until it is up, and for good on a machine that cannot draw it,
+ * the slide shows a still of the rocket on the pad, which is also the frame the scene opens on.
  *
  * It runs only while its slide is on screen and starts from the countdown each time it is come
  * back to. Hovering brings in its colours, as on the black hole.
  */
-export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
+export function StarshipLaunch() {
+  const readout = React.useRef<HTMLDivElement>(null)
   const host = React.useRef<HTMLDivElement>(null)
   const [live, setLive] = React.useState(false)
 
   React.useEffect(() => {
     const node = host.current
-    if (!node || !wanted) return
+    if (!node) return
     let left = false
     let cleanup: (() => void) | undefined
     void hasGpu()
       .then(async (gpu) => {
         if (!gpu || left) return
-        const { createLaunchScene, STILL_SECOND } = await import('./scene')
-        if (!left) cleanup = mount(createLaunchScene, STILL_SECOND, node)
+        const scene = await import('./scene')
+        if (!left) cleanup = mount(scene, node)
       })
       .catch((error) => console.warn('Starship unavailable:', error))
 
-    function mount(createLaunchScene: typeof import('./scene').createLaunchScene, still: number, container: HTMLDivElement) {
+    function mount({ createLaunchScene, STILL_SECOND, OPENING_SECOND }: typeof import('./scene'), container: HTMLDivElement) {
       const view = createLaunchScene(container, { small: container.clientWidth < 640 })
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
       let ready = false
@@ -39,9 +51,21 @@ export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
       let colour = 0
       const mouse = window.matchMedia('(hover: hover)')
 
+      // Written straight to the page: ten changes a second is no work for React.
+      const cells = [...(readout.current?.querySelectorAll<HTMLElement>('[data-readout]') ?? [])]
+      let sinceRead = Infinity
+      const read = (dt: number) => {
+        sinceRead += dt
+        if (sinceRead < READOUT_EVERY) return
+        sinceRead = 0
+        const now = view.telemetry()
+        for (const cell of cells) cell.textContent = now[cell.dataset.readout as keyof typeof now]
+      }
+
       const hold = () => {
-        view.seek(still)
+        view.seek(STILL_SECOND)
         view.frame(0, colour)
+        read(Infinity)
       }
 
       // Full resolution to begin with, stepped down while frames run long. A step is won back after
@@ -63,7 +87,9 @@ export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
         // in under a mouse that never moves.
         const over = mouse.matches && container.matches(':hover')
         colour += ((over ? 1 : 0) - colour) * 0.06
-        view.frame(Math.min(passed / 1000, 1 / 20), colour)
+        const dt = Math.min(passed / 1000, 1 / 20)
+        view.frame(dt, colour)
+        read(dt)
         average += (Math.min(passed, 100) - average) * 0.05
         if (++settled > 60 && average > 24 && quality > 0.5) {
           quality = Math.max(0.5, quality - 0.17)
@@ -99,12 +125,12 @@ export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
 
       const watcher = new IntersectionObserver(
         (entries) => {
-          const now = (entries.at(-1)?.intersectionRatio ?? 0) > 0.02
+          const now = (entries.at(-1)?.intersectionRatio ?? 0) >= SHOWING
           if (now && !visible && !reduced.matches && aside(container)) view.seek(0)
           visible = now
           wake()
         },
-        { threshold: [0, 0.03] },
+        { threshold: SHOWING },
       )
       watcher.observe(container)
 
@@ -114,6 +140,10 @@ export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
         if (left) return
         ready = true
         if (reduced.matches) hold()
+        else {
+          view.seek(OPENING_SECOND)
+          read(Infinity)
+        }
         setLive(true)
         wake()
       })
@@ -132,12 +162,28 @@ export function StarshipLaunch({ wanted }: { readonly wanted: boolean }) {
       cleanup?.()
       setLive(false)
     }
-  }, [wanted])
+  }, [])
 
   return (
-    <div className="starship-slide relative h-full w-full">
-      {wanted && <div aria-hidden className="starship-still absolute inset-0" />}
-      <div ref={host} aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${live ? '' : 'opacity-0'}`} />
+    <div className="relative">
+      <div className="starship-slide relative">
+        <div aria-hidden className="starship-still absolute inset-0" />
+        <div ref={host} aria-hidden className={`absolute inset-0 transition-opacity duration-700 ${live ? '' : 'opacity-0'}`} />
+      </div>
+      {/* Outside the scene's mask, which fades the sky out at the edges. In English in every
+          language, as the name below is: the pixel face has no Devanagari. */}
+      <div ref={readout} aria-hidden lang="en" className={`starship-readout font-pixel transition-opacity duration-700 ${live ? '' : 'opacity-0'}`}>
+        <div>
+          <span data-readout="clock" />
+          <span data-readout="stage" />
+        </div>
+        {READOUTS.map(([key, label]) => (
+          <div key={key}>
+            <span data-readout={key} />
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -34,3 +34,9 @@ the height, because from 65 km it is only haze seen edge on.
 
 ## Limits
 No new dependencies. No GPU or reduced motion: a still. No controls beyond the marks.
+
+## Third pass, same day
+At the owner's request Starship is the first slide, and its telemetry stands along the top of the
+sky in Geist Pixel: mission clock and stage, altitude, speed, Mach, dynamic pressure, all from
+`telemetry.ts` on the flight model. The black hole starts only when someone heads to it. The still
+is now the opening frame on the pad, so the picture turns into the scene.

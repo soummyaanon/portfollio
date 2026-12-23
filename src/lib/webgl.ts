@@ -69,6 +69,13 @@ export function hasGpu(): Promise<boolean> {
 }
 
 /**
+ * The share of a figure that has to show for it to run, and the one threshold to observe it at.
+ * Not `isIntersecting`: a carousel slide that has gone lies edge to edge with the frame, which
+ * counts as intersecting, so its figure would never hear that it had left.
+ */
+export const SHOWING = 0.02
+
+/**
  * Watches frame times for a machine that says it has a GPU and cannot keep up anyway. Feed it
  * each frame's duration in ms; it returns true once several in a row were very slow. A single
  * long gap is a background tab coming back, not strain.

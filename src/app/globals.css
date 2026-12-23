@@ -1376,7 +1376,42 @@ html:not(.dark) .plate-still {
   mask-composite: intersect;
 }
 html:not(.dark) .starship-slide { filter: invert(1) hue-rotate(180deg); }
-.starship-still { background: url('/starship-still.webp') center / cover no-repeat; }
+.starship-still { background: url('/starship-pad.webp') center / cover no-repeat; }
+
+/* The flight's numbers, along the top of the sky, which the shot leaves empty throughout. The
+   columns are fixed so that nothing shifts as the digits run. */
+.starship-readout {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 1.25fr 0.8fr auto;
+  column-gap: 1rem;
+  pointer-events: none;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+.starship-readout > div > span {
+  display: block;
+  min-height: 1.3em;
+  white-space: nowrap;
+}
+.starship-readout > div > span:last-child {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+@media (max-width: 40rem) {
+  .starship-readout {
+    grid-template-columns: 1.75fr 1fr 1.35fr 2.2rem;
+    column-gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .starship-readout > div > span:last-child { font-size: 0.6875rem; }
+  .starship-readout > div:last-child { display: none; }
+}
+@media (max-width: 22rem) {
+  .starship-readout { font-size: 0.75rem; }
+}
 
 .hero-mark span {
   width: 1.25rem;
